@@ -1,0 +1,699 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publisher Portal — Brand Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Publisher Portal Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-2xl h-14 flex items-center justify-between gap-gutter-xl">
+        <!-- Brand + Primary Top Nav -->
+        <div class="flex items-center gap-section">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-md">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hub</span>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Brand</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Partner</span>
+          </a>
+
+          <nav aria-label="Publisher navigation" class="flex items-center gap-gutter-xs">
+            <a href="#dashboard" aria-current="page" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="#offers" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Offers</span>
+            </a>
+            <a href="#reports" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Reports</span>
+            </a>
+            <a href="#payments" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Payments</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right Utilities -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Dec 3 – Dec 9, 2026</span>
+          </div>
+
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm ps-gutter-sm border-s border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">MM</span>
+            </span>
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Meridian Media</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-204</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-2xl py-gutter-2xl flex flex-col gap-gutter-2xl">
+
+      <!-- Welcome Header -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+            Welcome back, Meridian Media
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+            Your traffic, conversions, and approved payouts at a glance (EST · UTC-5).
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-component-id="badge-status-active" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Net-7 ACH active</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Earnings Cards (Today, This month, Pending, Paid) -->
+      <section aria-label="Earnings summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <!-- Today -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Today</h2>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm tabular-nums">+8.4%</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$412.50</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1,640 clicks · 22 conversions</p>
+          </div>
+        </article>
+
+        <!-- This month -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">This month</h2>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm tabular-nums">+16.2%</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$14,280.00</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Dec 1 – Dec 9, 2026</p>
+          </div>
+        </article>
+
+        <!-- Pending -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Pending</h2>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">In review</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,140.00</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">52 conversions awaiting QA</p>
+          </div>
+        </article>
+
+        <!-- Paid -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Paid</h2>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Next: Dec 15</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$84,290.00</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Lifetime payouts settled</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Clicks & Conversions Chart -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden">
+        <header class="px-gutter-xl py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Clicks and conversions</h2>
+            <div class="flex items-center gap-gutter-lg">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="inline-block w-2.5 h-2.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Clicks: <strong id="chart-total-clicks" class="font-label text-light-on-surface dark:text-dark-on-surface">11,420</strong></span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Conversions: <strong id="chart-total-conv" class="font-label text-light-on-surface dark:text-dark-on-surface">418</strong></span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">CR: <strong id="chart-cr" class="font-label text-light-on-surface dark:text-dark-on-surface">3.66%</strong></span>
+            </div>
+          </div>
+
+          <div class="inline-flex items-center p-0.5 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant self-start sm:self-auto" role="group" aria-label="Chart range">
+            <button type="button" data-range="7d" class="range-btn px-gutter-md py-1 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm shadow-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">7 days</span>
+            </button>
+            <button type="button" data-range="14d" class="range-btn px-gutter-md py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">14 days</span>
+            </button>
+            <button type="button" data-range="30d" class="range-btn px-gutter-md py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">30 days</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="p-gutter-xl">
+          <div class="relative w-full">
+            <svg id="performance-chart" viewBox="0 0 960 220" class="w-full h-56 overflow-visible" role="img" aria-label="Clicks and conversions trend chart">
+              <!-- Horizontal gridlines -->
+              <g class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="3 3">
+                <line x1="48" y1="20" x2="936" y2="20"></line>
+                <line x1="48" y1="68" x2="936" y2="68"></line>
+                <line x1="48" y1="116" x2="936" y2="116"></line>
+                <line x1="48" y1="164" x2="936" y2="164"></line>
+              </g>
+              <!-- Baseline -->
+              <line x1="48" y1="184" x2="936" y2="184" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1"></line>
+
+              <!-- Y-Axis labels (Clicks) -->
+              <g class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-body text-body-sm" text-anchor="end">
+                <text x="40" y="24">2.4k</text>
+                <text x="40" y="72">1.8k</text>
+                <text x="40" y="120">1.2k</text>
+                <text x="40" y="168">600</text>
+              </g>
+
+              <!-- Dynamic bars & line injected via JS -->
+              <g id="chart-bars"></g>
+              <path id="chart-line" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <g id="chart-dots"></g>
+              <g id="chart-x-labels" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-body text-body-sm" text-anchor="middle"></g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Offers Card List -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Recommended offers</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pre-approved campaigns matched to your top-performing US lead-gen traffic.</p>
+          </div>
+          <a href="#offers" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+            <span data-design-text-token="label-md">Browse all offers</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Copy confirmation banner (shown when a link is copied) -->
+        <div id="copy-banner" class="hidden items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md rounded bg-light-primary-container dark:bg-dark-primary-container border border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-headline-md text-light-on-primary-container dark:text-dark-on-primary-container" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-container dark:text-dark-on-primary-container">Tracking link copied:</span>
+            <code id="copied-url-text" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-primary-container dark:text-dark-on-primary-container truncate"></code>
+          </div>
+          <button id="dismiss-copy-banner" type="button" aria-label="Dismiss notification" class="text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-80">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Offer Card 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Auto Insurance Quote</h3>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Approved</span>
+                </div>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1042 · CPL · getmyfreequote.xyz</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$20.50</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per lead</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed devices: Desktop, Mobile">
+                  <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                  <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+                </span>
+              </div>
+
+              <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-tracking-url="https://getmyfreequote.xyz/c/pub204/ofr1042?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+                <span data-design-text-token="label-md" class="btn-label">Get link</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Offer Card 2 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Home Renovation Leads</h3>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Approved</span>
+                </div>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1039 · CPL · homeprosdirect.io</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$26.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per lead</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">US, CA</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed devices: Desktop, Mobile, Tablet">
+                  <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                  <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+                  <span class="material-symbols-outlined text-body-md" aria-label="Tablet">tablet_mac</span>
+                </span>
+              </div>
+
+              <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-tracking-url="https://homeprosdirect.io/c/pub204/ofr1039?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+                <span data-design-text-token="label-md" class="btn-label">Get link</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Offer Card 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Pet Insurance</h3>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Approved</span>
+                </div>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1035 · CPA · petshieldhq.com</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$21.50</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per policy</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed devices: Mobile, Tablet">
+                  <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+                  <span class="material-symbols-outlined text-body-md" aria-label="Tablet">tablet_mac</span>
+                </span>
+              </div>
+
+              <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-tracking-url="https://petshieldhq.com/c/pub204/ofr1035?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+                <span data-design-text-token="label-md" class="btn-label">Get link</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Offer Card 4 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Medicare Advantage Plan</h3>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Top EPC</span>
+                </div>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1019 · CPA · everquote.xyz</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$36.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per qualified call</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs" title="Allowed devices: Desktop, Mobile">
+                  <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                  <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+                </span>
+              </div>
+
+              <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-tracking-url="https://everquote.xyz/c/pub204/ofr1019?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+                <span data-design-text-token="label-md" class="btn-label">Get link</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Theme toggle
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+
+      function applyTheme(isDark) {
+        htmlEl.classList.toggle('dark', isDark);
+        if (themeIcon) {
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        }
+      }
+
+      try {
+        const saved = localStorage.getItem('brand-theme');
+        if (saved === 'dark') applyTheme(true);
+      } catch (e) {}
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+          const nextDark = !htmlEl.classList.contains('dark');
+          applyTheme(nextDark);
+          try {
+            localStorage.setItem('brand-theme', nextDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
+      // Chart data & rendering
+      const datasets = {
+        '7d': {
+          clicksTotal: '11,420',
+          convTotal: '418',
+          cr: '3.66%',
+          labels: ['Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9'],
+          clicks: [1420, 1580, 1510, 1690, 1740, 1840, 1640],
+          convs: [48, 56, 52, 64, 68, 72, 58]
+        },
+        '14d': {
+          clicksTotal: '21,890',
+          convTotal: '792',
+          cr: '3.62%',
+          labels: ['Nov 26', 'Nov 28', 'Nov 30', 'Dec 2', 'Dec 4', 'Dec 6', 'Dec 9'],
+          clicks: [1310, 1480, 1520, 1610, 1580, 1690, 1640],
+          convs: [44, 51, 54, 59, 56, 64, 58]
+        },
+        '30d': {
+          clicksTotal: '46,340',
+          convTotal: '1,648',
+          cr: '3.56%',
+          labels: ['Nov 10', 'Nov 15', 'Nov 20', 'Nov 25', 'Nov 30', 'Dec 5', 'Dec 9'],
+          clicks: [1220, 1340, 1450, 1490, 1520, 1740, 1640],
+          convs: [41, 46, 51, 53, 54, 68, 58]
+        }
+      };
+
+      const barsGroup = document.getElementById('chart-bars');
+      const linePath = document.getElementById('chart-line');
+      const dotsGroup = document.getElementById('chart-dots');
+      const xLabelsGroup = document.getElementById('chart-x-labels');
+      const totalClicksEl = document.getElementById('chart-total-clicks');
+      const totalConvEl = document.getElementById('chart-total-conv');
+      const crEl = document.getElementById('chart-cr');
+
+      function renderChart(rangeKey) {
+        const data = datasets[rangeKey];
+        if (!data || !barsGroup || !linePath || !dotsGroup || !xLabelsGroup) return;
+
+        totalClicksEl.textContent = data.clicksTotal;
+        totalConvEl.textContent = data.convTotal;
+        crEl.textContent = data.cr;
+
+        const left = 64;
+        const right = 920;
+        const base = 184;
+        const top = 24;
+        const height = base - top;
+        const maxClicks = 2400;
+        const maxConvs = 85;
+        const count = data.labels.length;
+        const step = (right - left) / (count - 1);
+
+        barsGroup.innerHTML = '';
+        dotsGroup.innerHTML = '';
+        xLabelsGroup.innerHTML = '';
+
+        let pathD = '';
+
+        data.labels.forEach(function (label, i) {
+          const cx = left + i * step;
+          const barH = Math.max(4, (data.clicks[i] / maxClicks) * height);
+          const barY = base - barH;
+          const barW = 28;
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', String(cx - barW / 2));
+          rect.setAttribute('y', String(barY));
+          rect.setAttribute('width', String(barW));
+          rect.setAttribute('height', String(barH));
+          rect.setAttribute('rx', '4');
+          rect.setAttribute('class', 'fill-light-surface-container-high dark:fill-dark-surface-container-high');
+          barsGroup.appendChild(rect);
+
+          const convY = base - (data.convs[i] / maxConvs) * height;
+          pathD += (i === 0 ? 'M ' : ' L ') + cx + ' ' + convY.toFixed(1);
+
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', String(cx));
+          dot.setAttribute('cy', convY.toFixed(1));
+          dot.setAttribute('r', '4');
+          dot.setAttribute('class', 'fill-light-primary dark:fill-dark-primary stroke-light-surface dark:stroke-dark-surface');
+          dot.setAttribute('stroke-width', '2');
+          dotsGroup.appendChild(dot);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', String(cx));
+          txt.setAttribute('y', '206');
+          txt.textContent = label;
+          xLabelsGroup.appendChild(txt);
+        });
+
+        linePath.setAttribute('d', pathD);
+      }
+
+      document.querySelectorAll('.range-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.range-btn').forEach(function (b) {
+            b.classList.remove('bg-light-surface', 'dark:bg-dark-surface', 'text-light-on-surface', 'dark:text-dark-on-surface', 'shadow-sm');
+            b.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          btn.classList.add('bg-light-surface', 'dark:bg-dark-surface', 'text-light-on-surface', 'dark:text-dark-on-surface', 'shadow-sm');
+          btn.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          renderChart(btn.getAttribute('data-range'));
+        });
+      });
+
+      renderChart('7d');
+
+      // Get link copy interaction
+      const copyBanner = document.getElementById('copy-banner');
+      const copiedUrlText = document.getElementById('copied-url-text');
+      const dismissCopyBanner = document.getElementById('dismiss-copy-banner');
+
+      if (dismissCopyBanner && copyBanner) {
+        dismissCopyBanner.addEventListener('click', function () {
+          copyBanner.classList.add('hidden');
+          copyBanner.classList.remove('flex');
+        });
+      }
+
+      document.querySelectorAll('.get-link-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const url = btn.getAttribute('data-tracking-url') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(function () {});
+          }
+
+          const labelEl = btn.querySelector('.btn-label');
+          const iconEl = btn.querySelector('.btn-icon');
+          if (labelEl) labelEl.textContent = 'Copied';
+          if (iconEl) iconEl.textContent = 'check';
+
+          if (copyBanner && copiedUrlText) {
+            copiedUrlText.textContent = url;
+            copyBanner.classList.remove('hidden');
+            copyBanner.classList.add('flex');
+          }
+
+          setTimeout(function () {
+            if (labelEl) labelEl.textContent = 'Get link';
+            if (iconEl) iconEl.textContent = 'link';
+          }, 2000);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

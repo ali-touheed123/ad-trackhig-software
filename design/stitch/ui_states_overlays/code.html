@@ -1,0 +1,621 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI States &amp; Overlays — Brand Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 h-14 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-2xl flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-7 h-7 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">analytics</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Brand</span>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">UI Kit</span>
+        </div>
+        <span class="text-light-outline-variant dark:text-dark-outline-variant">/</span>
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">System states &amp; overlays</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="open-cmd-btn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">search</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Quick jump</span>
+          <kbd data-design-text-token="mono-xs" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">Ctrl K</kbd>
+        </button>
+
+        <button id="rtl-toggle" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span id="rtl-label" data-design-text-token="mono-xs" class="font-mono text-mono-xs">LTR</span>
+        </button>
+
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-gutter-2xl flex flex-col gap-section">
+
+      <!-- 1. Reusable Empty States -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Empty states</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">State what is missing and offer one clear next action.</p>
+          </div>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">3 variants</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl items-stretch">
+          <!-- Empty State 1: No offers yet -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex flex-col items-center text-center justify-center gap-gutter-md h-full">
+            <div class="w-11 h-11 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">local_offer</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs max-w-xs">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">No offers yet</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Create your first CPA or CPL offer to start generating publisher tracking links.</p>
+            </div>
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add offer</span>
+            </button>
+          </article>
+
+          <!-- Empty State 2: No domains yet -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex flex-col items-center text-center justify-center gap-gutter-md h-full">
+            <div class="w-11 h-11 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">language</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs max-w-xs">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">No domains yet</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Connect a custom tracking domain with automatic SSL to route publisher clicks.</p>
+            </div>
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add domain</span>
+            </button>
+          </article>
+
+          <!-- Empty State 3: No data for this range -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex flex-col items-center text-center justify-center gap-gutter-md h-full">
+            <div class="w-11 h-11 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">date_range</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs max-w-xs">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">No data for this range</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">No clicks or conversions were recorded between Dec 1 – Dec 7, 2026.</p>
+            </div>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-md">Reset date filter</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Loading Skeletons -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Loading skeletons</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Matched to KPI cards and compact 36px data-table rows to prevent layout shift.</p>
+          </div>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">KPI + Table</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <!-- KPI Skeleton Row -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl" aria-busy="true" aria-label="Loading metrics">
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="h-3.5 w-24 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+                <div class="h-4 w-12 rounded-full bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              </div>
+              <div class="h-7 w-32 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+              <div class="h-3 w-28 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+            </div>
+
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="h-3.5 w-28 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+                <div class="h-4 w-12 rounded-full bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              </div>
+              <div class="h-7 w-24 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+              <div class="h-3 w-36 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+            </div>
+
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="h-3.5 w-20 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+                <div class="h-4 w-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+              </div>
+              <div class="h-7 w-28 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+              <div class="h-3 w-24 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+            </div>
+          </div>
+
+          <!-- Table Skeleton -->
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden" aria-busy="true" aria-label="Loading table">
+            <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-5 gap-gutter-lg">
+              <div class="h-3 w-20 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+              <div class="h-3 w-16 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+              <div class="h-3 w-14 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high"></div>
+              <div class="h-3 w-16 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high justify-self-end"></div>
+              <div class="h-3 w-14 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high justify-self-end"></div>
+            </div>
+            <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-lg items-center">
+                <div class="h-3.5 w-36 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+                <div class="h-5 w-16 rounded-full bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+                <div class="h-3.5 w-20 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+                <div class="h-3.5 w-14 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse justify-self-end"></div>
+                <div class="h-3.5 w-16 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse justify-self-end"></div>
+              </div>
+              <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-lg items-center">
+                <div class="h-3.5 w-44 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+                <div class="h-5 w-14 rounded-full bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+                <div class="h-3.5 w-24 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+                <div class="h-3.5 w-12 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse justify-self-end"></div>
+                <div class="h-3.5 w-14 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse justify-self-end"></div>
+              </div>
+              <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-lg items-center">
+                <div class="h-3.5 w-32 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse"></div>
+                <div class="h-5 w-16 rounded-full bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+                <div class="h-3.5 w-16 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse"></div>
+                <div class="h-3.5 w-16 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high animate-pulse justify-self-end"></div>
+                <div class="h-3.5 w-12 rounded-sm bg-light-surface-container dark:bg-dark-surface-container animate-pulse justify-self-end"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Error Toast with Undo & Delete Confirmation Dialog -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-2xl items-start">
+
+        <!-- Left: Error Toast with Undo -->
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-baseline justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Error toast with undo</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Reversible failure or destructive action feedback anchored at bottom-end.</p>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex flex-col gap-gutter-lg">
+            <!-- Toast Component -->
+            <div id="inline-toast" role="alert" class="w-full bg-light-surface dark:bg-dark-surface border border-light-status-error-text/30 dark:border-dark-status-error-text/30 rounded p-gutter-lg shadow-sm flex items-start gap-gutter-md">
+              <div class="w-8 h-8 rounded-md bg-light-status-error-bg dark:bg-dark-status-error-bg text-light-status-error-text dark:text-dark-status-error-text flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">error</span>
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Postback delivery failed</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Offer <span class="font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface">OFR-1042</span> was paused after 3 consecutive timeout errors.</p>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <button id="toast-undo-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-md bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-on-primary-container font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">undo</span>
+                  <span data-design-text-token="label-md">Undo</span>
+                </button>
+                <button type="button" aria-label="Dismiss alert" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span id="toast-status-note" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click Undo to test state restoration.</span>
+              <button id="reset-toast-btn" type="button" class="hidden font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+                <span data-design-text-token="label-md">Show error again</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Delete Confirmation Dialog -->
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-baseline justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Delete confirmation dialog</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Explicit impact summary before irreversible removal.</p>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex items-center justify-center">
+            <div role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" class="w-full max-w-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg shadow-sm overflow-hidden">
+              <div class="p-gutter-xl flex items-start gap-gutter-md">
+                <div class="w-9 h-9 rounded-full bg-light-status-error-bg dark:bg-dark-status-error-bg text-light-status-error-text dark:text-dark-status-error-text flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">warning</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 id="delete-dialog-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Delete tracking domain?</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                    <span class="font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface">go.meridianleads.io</span> is assigned to <strong class="font-semibold text-light-on-surface dark:text-dark-on-surface">4 active offers</strong>. Deleting it will immediately stop click routing for those links.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-gutter-xl py-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-end gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Cancel</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-status-error-text dark:bg-dark-status-error-bg text-light-on-primary dark:text-dark-status-error-text border border-transparent dark:border-dark-status-error-text/30 font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">delete</span>
+                  <span data-design-text-token="label-md">Delete domain</span>
+                </button>
+              </footer>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 4. Ctrl K Command Bar Open with Sample Results -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Ctrl K command bar</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Global search and action palette across offers, publishers, and navigation.</p>
+          </div>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Open state</span>
+        </div>
+
+        <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex items-center justify-center">
+          <!-- Command Palette Container -->
+          <div class="w-full max-w-2xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg shadow-sm overflow-hidden flex flex-col">
+            <!-- Search Input Row -->
+            <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md text-light-primary dark:text-dark-primary" aria-hidden="true">search</span>
+              <input type="text" value="auto" aria-label="Command bar search" readonly class="flex-1 bg-transparent border-0 p-0 text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-0 focus:outline-none">
+              <kbd data-design-text-token="mono-xs" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">Esc</kbd>
+            </div>
+
+            <!-- Results List -->
+            <div class="p-gutter-sm flex flex-col gap-gutter-md">
+              <!-- Group: Offers -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="px-gutter-sm py-0.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Offers</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm rounded-md bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <span class="material-symbols-outlined text-headline-md text-light-on-primary-container dark:text-dark-on-primary-container" aria-hidden="true">local_offer</span>
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-container dark:text-dark-on-primary-container">Auto Insurance Quote · US</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-primary-container/80 dark:text-dark-on-primary-container/80">OFR-1042</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container dark:text-dark-on-primary-container tabular-nums">$42.00 CPA</span>
+                    <span class="material-symbols-outlined text-headline-sm text-light-on-primary-container dark:text-dark-on-primary-container" aria-hidden="true">keyboard_return</span>
+                  </div>
+                </div>
+                <div class="px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">local_offer</span>
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Auto Warranty Lead · Desktop</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1088</span>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$28.50 CPL</span>
+                </div>
+              </div>
+
+              <!-- Group: Publishers -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="px-gutter-sm py-0.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Publishers</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">group</span>
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">AutoLeads Direct</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-204</span>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Active</span>
+                </div>
+              </div>
+
+              <!-- Group: Actions -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="px-gutter-sm py-0.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">Quick actions</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">bolt</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Open Automations rules</span>
+                  </div>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">G then A</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">add_circle</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Create new offer</span>
+                  </div>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">C then O</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Hints -->
+            <footer class="px-gutter-lg py-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <div class="flex items-center gap-gutter-lg">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-gutter-xs">
+                  <kbd class="font-mono text-mono-xs px-1 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">↑↓</kbd>
+                  Navigate
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm inline-flex items-center gap-gutter-xs">
+                  <kbd class="font-mono text-mono-xs px-1 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">↵</kbd>
+                  Open
+                </span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">5 results</span>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Live Ctrl+K Modal Overlay -->
+  <div id="live-cmd-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-dark-background/70 flex items-start justify-center pt-24 px-gutter-lg">
+    <div class="w-full max-w-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg shadow-lg overflow-hidden">
+      <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-headline-md text-light-primary dark:text-dark-primary" aria-hidden="true">search</span>
+        <input id="live-cmd-input" type="text" placeholder="Search offers, publishers, domains, or jump to page..." class="flex-1 bg-transparent border-0 p-0 text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-0 focus:outline-none">
+        <button id="close-cmd-btn" type="button" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">Esc</button>
+      </div>
+      <div class="p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="px-gutter-md py-gutter-sm rounded-md bg-light-primary-container dark:bg-dark-primary-container flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-container dark:text-dark-on-primary-container">Auto Insurance Quote · US (OFR-1042)</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container dark:text-dark-on-primary-container">$42.00 CPA</span>
+        </div>
+        <div class="px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">AutoLeads Direct (PUB-204)</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-status-active-text dark:text-dark-status-active-text">Active</span>
+        </div>
+        <div class="px-gutter-md py-gutter-sm rounded-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Go to Clicks log</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">G then C</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var htmlEl = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      var rtlBtn = document.getElementById('rtl-toggle');
+      var rtlLabel = document.getElementById('rtl-label');
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = htmlEl.classList.toggle('dark');
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      if (rtlBtn) {
+        rtlBtn.addEventListener('click', function () {
+          var isRtl = htmlEl.getAttribute('dir') === 'rtl';
+          htmlEl.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+          rtlLabel.textContent = isRtl ? 'LTR' : 'RTL';
+        });
+      }
+
+      var undoBtn = document.getElementById('toast-undo-btn');
+      var inlineToast = document.getElementById('inline-toast');
+      var toastNote = document.getElementById('toast-status-note');
+      var resetToastBtn = document.getElementById('reset-toast-btn');
+
+      if (undoBtn && inlineToast && toastNote && resetToastBtn) {
+        undoBtn.addEventListener('click', function () {
+          inlineToast.classList.add('hidden');
+          toastNote.textContent = 'Offer OFR-1042 restored to Active.';
+          resetToastBtn.classList.remove('hidden');
+        });
+        resetToastBtn.addEventListener('click', function () {
+          inlineToast.classList.remove('hidden');
+          toastNote.textContent = 'Click Undo to test state restoration.';
+          resetToastBtn.classList.add('hidden');
+        });
+      }
+
+      var cmdModal = document.getElementById('live-cmd-modal');
+      var openCmdBtn = document.getElementById('open-cmd-btn');
+      var closeCmdBtn = document.getElementById('close-cmd-btn');
+      var cmdInput = document.getElementById('live-cmd-input');
+
+      function openCmd() {
+        if (!cmdModal) return;
+        cmdModal.classList.remove('hidden');
+        if (cmdInput) cmdInput.focus();
+      }
+      function closeCmd() {
+        if (!cmdModal) return;
+        cmdModal.classList.add('hidden');
+      }
+
+      if (openCmdBtn) openCmdBtn.addEventListener('click', openCmd);
+      if (closeCmdBtn) closeCmdBtn.addEventListener('click', closeCmd);
+      if (cmdModal) {
+        cmdModal.addEventListener('click', function (e) {
+          if (e.target === cmdModal) closeCmd();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmd();
+        } else if (e.key === 'Escape') {
+          closeCmd();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

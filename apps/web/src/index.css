@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #4338ca;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #eef2ff;
+  --color-on-primary-container: #312e81;
+
+  --color-violet: #7c3aed;
+  --color-violet-container: #f5f3ff;
+  --color-on-violet-container: #5b21b6;
+
+  --color-teal: #0d9488;
+  --color-teal-container: #f0fdfa;
+  --color-on-teal-container: #115e59;
+
+  --color-amber: #d97706;
+  --color-amber-container: #fffbeb;
+  --color-on-amber-container: #92400e;
+
+  --color-blue: #2563eb;
+  --color-blue-container: #eff6ff;
+  --color-on-blue-container: #1e40af;
+
+  --color-background: #f6f7fb;
+  --color-on-background: #0f172a;
+  --color-surface: #ffffff;
+  --color-on-surface: #0f172a;
+  --color-surface-container-low: #f1f5f9;
+  --color-surface-container: #e8ecf4;
+  --color-surface-container-high: #dce2ee;
+  --color-on-surface-variant: #475569;
+  --color-outline: #64748b;
+  --color-outline-variant: #e2e8f0;
+
+  --color-status-active-bg: #ecfdf5;
+  --color-status-active-text: #065f46;
+  --color-status-paused-bg: #f1f5f9;
+  --color-status-paused-text: #475569;
+  --color-status-pending-bg: #fffbeb;
+  --color-status-pending-text: #92400e;
+  --color-status-error-bg: #fef2f2;
+  --color-status-error-text: #991b1b;
+  --color-status-info-bg: #eef2ff;
+  --color-status-info-text: #3730a3;
+}
+
+.dark {
+  --color-primary: #818cf8;
+  --color-on-primary: #0f172a;
+  --color-primary-container: #312e81;
+  --color-on-primary-container: #e0e7ff;
+
+  --color-violet: #a78bfa;
+  --color-violet-container: #2e1065;
+  --color-on-violet-container: #ede9fe;
+
+  --color-teal: #2dd4bf;
+  --color-teal-container: #134e4a;
+  --color-on-teal-container: #ccfbf1;
+
+  --color-amber: #fbbf24;
+  --color-amber-container: #451a03;
+  --color-on-amber-container: #fef3c7;
+
+  --color-blue: #60a5fa;
+  --color-blue-container: #1e3a8a;
+  --color-on-blue-container: #dbeafe;
+
+  --color-background: #0b0f19;
+  --color-on-background: #f1f5f9;
+  --color-surface: #121826;
+  --color-on-surface: #f1f5f9;
+  --color-surface-container-low: #0f1420;
+  --color-surface-container: #1a2234;
+  --color-surface-container-high: #252f47;
+  --color-on-surface-variant: #94a3b8;
+  --color-outline: #64748b;
+  --color-outline-variant: #1e293b;
+
+  --color-status-active-bg: #064e3b;
+  --color-status-active-text: #6ee7b7;
+  --color-status-paused-bg: #1e293b;
+  --color-status-paused-text: #cbd5e1;
+  --color-status-pending-bg: #451a03;
+  --color-status-pending-text: #fcd34d;
+  --color-status-error-bg: #450a0a;
+  --color-status-error-text: #fca5a5;
+  --color-status-info-bg: #312e81;
+  --color-status-info-text: #c7d2fe;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-background font-sans antialiased;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

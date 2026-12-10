@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clicks Log — Brand Performance Tracking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div id="app-shell" class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="w-60 shrink-0 min-h-[1024px] bg-light-surface dark:bg-dark-surface border-e border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between transition-colors duration-state-change ease-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-14 px-gutter-lg flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <a href="#overview" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+            <svg class="w-6 h-6 text-light-primary dark:text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"></rect>
+              <rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M13 7H17C18.1046 7 19 7.89543 19 9V11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M11 17H7C5.89543 17 5 16.1046 5 15V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <span id="brand-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Brand</span>
+          </a>
+          <button id="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="p-gutter-md flex flex-col gap-gutter-xs">
+          <a href="#overview" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Overview</span>
+          </a>
+
+          <a href="#offers" class="nav-item flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">layers</span>
+              <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Offers</span>
+            </span>
+            <span data-design-text-token="label-sm" class="nav-label font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">973</span>
+          </a>
+
+          <a href="#publishers" class="nav-item flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Publishers</span>
+            </span>
+            <span data-design-text-token="label-sm" class="nav-label font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">14</span>
+          </a>
+
+          <a href="#traffic" aria-current="page" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">swap_calls</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Traffic</span>
+          </a>
+
+          <a href="#reports" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Reports</span>
+          </a>
+
+          <a href="#finance" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Finance</span>
+          </a>
+
+          <a href="#settings" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div class="nav-label flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tracker online</span>
+          </span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">14ms</span>
+        </div>
+        <button id="rtl-toggle-btn" type="button" class="nav-label flex items-center justify-between px-gutter-sm py-1.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Layout direction</span>
+          <span id="rtl-badge" data-design-text-token="mono-xs" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-xs">LTR</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="h-14 sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-2xl flex items-center justify-between gap-gutter-lg">
+        <div class="flex-1 max-w-md">
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
+            <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
+            <input id="global-search-input" type="search" aria-label="Search offers, publishers, click IDs" placeholder="Search offers, publishers, click IDs…" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+            <kbd class="shrink-0 px-1.5 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="mono-xs">Ctrl K</span>
+            </kbd>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="date-range-btn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Dec 3 – Dec 9, 2026</span>
+            <span class="text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">|</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">EST (UTC-5)</span>
+          </button>
+
+          <button id="notifications-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 end-1.5 w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+          </button>
+
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+            <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button id="user-menu-btn" type="button" aria-label="Operator account menu" class="inline-flex items-center gap-gutter-sm ps-gutter-xs pe-gutter-sm py-1 rounded-md hover:bg-light-surface-container">
+            <span class="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">AR</span>
+              <span class="absolute bottom-0 end-0 w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text ring-2 ring-light-surface dark:ring-dark-surface"></span>
+            </span>
+            <span class="hidden lg:flex flex-col items-start">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface leading-none">Ali Raza</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Operator</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace Split (Content + Click Details Drawer) -->
+      <div class="flex-1 flex min-w-0">
+
+        <main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Page Header -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Clicks log</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Real-time click stream, fraud scoring, and publisher activity audit.
+              </p>
+            </div>
+
+            <!-- Live Streaming Toggle -->
+            <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+              <span id="stream-dot" class="w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text animate-pulse" aria-hidden="true"></span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Streaming</span>
+              <button id="stream-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle live click streaming" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change">
+                <span id="stream-knob" class="translate-x-4 inline-block h-4 w-4 mt-0.5 ms-0.5 rounded-full bg-light-on-primary transition-transform duration-state-change"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <div role="tablist" aria-label="Traffic views" class="flex items-center gap-gutter-xl">
+              <button type="button" role="tab" data-tab="clicks" aria-selected="true" class="log-tab pb-gutter-sm border-b-2 border-light-primary dark:border-dark-primary font-label text-label-md text-light-primary dark:text-dark-on-primary-container">
+                <span data-design-text-token="label-md">Clicks log</span>
+              </button>
+              <button type="button" role="tab" data-tab="activity" aria-selected="false" class="log-tab pb-gutter-sm border-b-2 border-transparent font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <span data-design-text-token="label-md">Publisher activity</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 1: Clicks Log -->
+          <section id="panel-clicks" role="tabpanel" class="tab-panel flex flex-col gap-gutter-md">
+            <!-- Compact Filters -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <input id="click-search" type="search" placeholder="Filter click ID or IP…" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+              <select aria-label="Filter by status" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                <option>All statuses</option>
+                <option>Converted</option>
+                <option>Valid</option>
+                <option>Blocked</option>
+              </select>
+              <select aria-label="Filter by publisher" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                <option>All publishers</option>
+                <option>Meridian Media</option>
+                <option>PeakClick Digital</option>
+                <option>NorthBridge Traffic</option>
+              </select>
+            </div>
+
+            <!-- Very Dense Clicks Table -->
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="compact" class="w-full overflow-x-auto bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded">
+              <table class="w-full border-collapse text-start">
+                <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant sticky top-0 z-10">
+                  <tr>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Time</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Click ID</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Offer</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Publisher</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Sub IDs</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Geo</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Device</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">IP</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-start font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Status</th>
+                    <th scope="col" class="px-1 py-gutter-xs text-end font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Fraud</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <tr class="click-row cursor-pointer bg-light-primary-container/40 dark:bg-dark-primary-container/40 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-cid="clk_9f42a1" data-offer="Auto Insurance Quote" data-pub="Meridian Media" data-ip="172.58.142.19" data-geo="US · Austin" data-device="Mobile · iOS 18" data-status="Converted" data-fraud="0.06">
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">04:44:12</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-primary dark:text-dark-primary whitespace-nowrap">clk_9f42a1</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Auto Insurance</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Meridian</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">fb_us_04</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">US</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Mobile</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">172.58.142.19</td>
+                    <td class="px-1 py-1.5 whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Converted</span></td>
+                    <td class="px-1 py-1.5 text-end whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-mono text-mono-xs tabular-nums">0.06</span></td>
+                  </tr>
+
+                  <tr class="click-row cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-cid="clk_9f42a0" data-offer="Home Renovation Leads" data-pub="PeakClick Digital" data-ip="98.144.22.105" data-geo="US · Denver" data-device="Desktop · Chrome" data-status="Valid" data-fraud="0.12">
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">04:44:08</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">clk_9f42a0</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Home Reno</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">PeakClick</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">ggl_search</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">US</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Desktop</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">98.144.22.105</td>
+                    <td class="px-1 py-1.5 whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Valid</span></td>
+                    <td class="px-1 py-1.5 text-end whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-mono text-mono-xs tabular-nums">0.12</span></td>
+                  </tr>
+
+                  <tr class="click-row cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-cid="clk_9f429e" data-offer="Auto Insurance Quote" data-pub="NorthBridge Traffic" data-ip="185.220.101.44" data-geo="DE · Frankfurt (Proxy)" data-device="Desktop · Linux" data-status="Blocked" data-fraud="0.94">
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">04:43:59</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">clk_9f429e</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Auto Insurance</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">NorthBridge</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">native_09</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">DE</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Desktop</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">185.220.101.44</td>
+                    <td class="px-1 py-1.5 whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-error-bg dark:bg-dark-status-error-bg text-light-status-error-text dark:text-dark-status-error-text font-label text-label-sm">Blocked</span></td>
+                    <td class="px-1 py-1.5 text-end whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-error-bg dark:bg-dark-status-error-bg text-light-status-error-text dark:text-dark-status-error-text font-mono text-mono-xs tabular-nums">0.94</span></td>
+                  </tr>
+
+                  <tr class="click-row cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-cid="clk_9f429b" data-offer="Pet Insurance" data-pub="Meridian Media" data-ip="74.125.200.14" data-geo="US · Chicago" data-device="Mobile · Android" data-status="Valid" data-fraud="0.38">
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">04:43:51</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">clk_9f429b</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Pet Insurance</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Meridian</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">snap_pet2</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">US</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Mobile</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">74.125.200.14</td>
+                    <td class="px-1 py-1.5 whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Valid</span></td>
+                    <td class="px-1 py-1.5 text-end whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-mono text-mono-xs tabular-nums">0.38</span></td>
+                  </tr>
+
+                  <tr class="click-row cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-cid="clk_9f4298" data-offer="Medicare Advantage Plan" data-pub="ClearView Leads" data-ip="104.28.14.92" data-geo="US · Phoenix" data-device="Desktop · Edge" data-status="Converted" data-fraud="0.04">
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">04:43:44</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">clk_9f4298</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Medicare Adv.</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">ClearView</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">yt_senior</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">US</td>
+                    <td class="px-1 py-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Desktop</td>
+                    <td class="px-1 py-1.5 font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">104.28.14.92</td>
+                    <td class="px-1 py-1.5 whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Converted</span></td>
+                    <td class="px-1 py-1.5 text-end whitespace-nowrap"><span class="inline-flex px-1 py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-mono text-mono-xs tabular-nums">0.04</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- TAB 2: Publisher Activity Timeline -->
+          <section id="panel-activity" role="tabpanel" class="tab-panel hidden">
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <div class="px-gutter-xl py-gutter-lg flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex px-gutter-sm py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Link generated</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Meridian Media (PUB-204)</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Generated tracking link for Auto Insurance Quote (OFR-1042) with sub1 macro.</p>
+                </div>
+                <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">04:41 AM</span>
+              </div>
+
+              <div class="px-gutter-xl py-gutter-lg flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Login</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">PeakClick Digital (PUB-189)</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Signed in to Partner Portal from IP 192.0.2.88 (Denver, US).</p>
+                </div>
+                <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">04:18 AM</span>
+              </div>
+
+              <div class="px-gutter-xl py-gutter-lg flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">Offer requested</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">ClearView Leads (PUB-145)</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Requested approval for Medicare Advantage Plan (OFR-1019) · Traffic source: YouTube Search.</p>
+                </div>
+                <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">03:52 AM</span>
+              </div>
+
+              <div class="px-gutter-xl py-gutter-lg flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex px-gutter-sm py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Link generated</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">NorthBridge Traffic (SUB-312)</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Generated tracking link for Home Renovation Leads (OFR-1039).</p>
+                </div>
+                <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">02:30 AM</span>
+              </div>
+            </div>
+          </section>
+
+        </main>
+
+        <!-- Right Click Details Drawer -->
+        <aside id="click-drawer" aria-label="Click details" class="w-[264px] shrink-0 bg-light-surface dark:bg-dark-surface border-s border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <header class="flex items-start justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click details</span>
+              <h2 id="drawer-cid" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">clk_9f42a1</h2>
+            </div>
+            <span id="drawer-status" class="inline-flex px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Converted</span>
+          </header>
+
+          <dl class="flex flex-col gap-gutter-md">
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Offer</dt>
+              <dd id="drawer-offer" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-end">Auto Insurance Quote</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Publisher</dt>
+              <dd id="drawer-pub" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-end">Meridian Media</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">IP address</dt>
+              <dd id="drawer-ip" class="font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface tabular-nums">172.58.142.19</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Location</dt>
+              <dd id="drawer-geo" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-end">US · Austin</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Device / OS</dt>
+              <dd id="drawer-device" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-end">Mobile · iOS 18</dd>
+            </div>
+            <div class="flex justify-between gap-gutter-sm">
+              <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Fraud score</dt>
+              <dd id="drawer-fraud" class="font-mono text-mono-xs text-light-status-active-text dark:text-dark-status-active-text tabular-nums">0.06 (Low risk)</dd>
+            </div>
+          </dl>
+
+          <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Referrer</span>
+            <code class="font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface break-all bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant">https://l.facebook.com/</code>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('brand-theme') === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        const isDark = htmlEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('brand-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      const brandName = document.getElementById('brand-name');
+      const navLabels = document.querySelectorAll('.nav-label');
+      let collapsed = false;
+      collapseBtn.addEventListener('click', function () {
+        collapsed = !collapsed;
+        sidebar.classList.toggle('w-60', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        brandName.classList.toggle('hidden', collapsed);
+        navLabels.forEach(function (el) { el.classList.toggle('hidden', collapsed); });
+      });
+
+      const rtlBtn = document.getElementById('rtl-toggle-btn');
+      const rtlBadge = document.getElementById('rtl-badge');
+      rtlBtn.addEventListener('click', function () {
+        const isRtl = htmlEl.getAttribute('dir') === 'rtl';
+        htmlEl.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+        rtlBadge.textContent = isRtl ? 'LTR' : 'RTL';
+      });
+
+      // Tabs
+      const tabs = document.querySelectorAll('.log-tab');
+      const panels = document.querySelectorAll('.tab-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('border-light-primary', 'dark:border-dark-primary', 'text-light-primary', 'dark:text-dark-on-primary-container');
+            t.classList.add('border-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('border-light-primary', 'dark:border-dark-primary', 'text-light-primary', 'dark:text-dark-on-primary-container');
+          tab.classList.remove('border-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+
+          panels.forEach(function (p) { p.classList.add('hidden'); });
+          document.getElementById('panel-' + target).classList.remove('hidden');
+        });
+      });
+
+      // Streaming switch
+      const streamToggle = document.getElementById('stream-toggle');
+      const streamKnob = document.getElementById('stream-knob');
+      const streamDot = document.getElementById('stream-dot');
+      streamToggle.addEventListener('click', function () {
+        const next = streamToggle.getAttribute('aria-checked') !== 'true';
+        streamToggle.setAttribute('aria-checked', String(next));
+        streamToggle.classList.toggle('bg-light-primary', next);
+        streamToggle.classList.toggle('dark:bg-dark-primary', next);
+        streamToggle.classList.toggle('bg-light-surface-container-high', !next);
+        streamToggle.classList.toggle('dark:bg-dark-surface-container-high', !next);
+        streamKnob.classList.toggle('translate-x-4', next);
+        streamKnob.classList.toggle('translate-x-0', !next);
+        streamDot.classList.toggle('animate-pulse', next);
+        streamDot.classList.toggle('opacity-40', !next);
+      });
+
+      // Row selection -> click details drawer
+      document.querySelectorAll('.click-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+          document.querySelectorAll('.click-row').forEach(function (r) {
+            r.classList.remove('bg-light-primary-container/40', 'dark:bg-dark-primary-container/40');
+          });
+          row.classList.add('bg-light-primary-container/40', 'dark:bg-dark-primary-container/40');
+          document.getElementById('drawer-cid').textContent = row.getAttribute('data-cid');
+          document.getElementById('drawer-offer').textContent = row.getAttribute('data-offer');
+          document.getElementById('drawer-pub').textContent = row.getAttribute('data-pub');
+          document.getElementById('drawer-ip').textContent = row.getAttribute('data-ip');
+          document.getElementById('drawer-geo').textContent = row.getAttribute('data-geo');
+          document.getElementById('drawer-device').textContent = row.getAttribute('data-device');
+          document.getElementById('drawer-status').textContent = row.getAttribute('data-status');
+          document.getElementById('drawer-fraud').textContent = row.getAttribute('data-fraud');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

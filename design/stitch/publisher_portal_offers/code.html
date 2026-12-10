@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offers — Publisher Portal — Brand Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Publisher Portal Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-2xl h-14 flex items-center justify-between gap-gutter-xl">
+        <div class="flex items-center gap-section">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-md">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hub</span>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Brand</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Partner</span>
+          </a>
+
+          <nav aria-label="Publisher navigation" class="flex items-center gap-gutter-xs">
+            <a href="#dashboard" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="#offers" aria-current="page" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Offers</span>
+            </a>
+            <a href="#reports" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Reports</span>
+            </a>
+            <a href="#payments" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Payments</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Dec 3 – Dec 9, 2026</span>
+          </div>
+
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm ps-gutter-sm border-s border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">MM</span>
+            </span>
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Meridian Media</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-204</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-2xl py-gutter-2xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">Offers</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+            Browse available campaigns, check payout terms, and copy your tracking links.
+          </p>
+        </div>
+        <span id="offers-count-badge" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Showing 6 offers</span>
+      </section>
+
+      <!-- Search & Filter Bar -->
+      <section aria-label="Search and filter offers" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-md flex flex-col md:flex-row items-stretch md:items-center justify-between gap-gutter-md">
+        <div data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" class="flex-1 flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
+          <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
+          <input id="offer-search-input" type="search" aria-label="Search offers" placeholder="Search offers by name, ID, or domain…" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="filter-vertical" aria-label="Filter by vertical" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant ps-gutter-md pe-8 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            <option value="all">All verticals</option>
+            <option value="Auto Insurance">Auto Insurance</option>
+            <option value="Home Services">Home Services</option>
+            <option value="Health &amp; Medicare">Health &amp; Medicare</option>
+            <option value="Pet &amp; Life">Pet &amp; Life</option>
+          </select>
+
+          <select id="filter-access" aria-label="Filter by access status" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant ps-gutter-md pe-8 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            <option value="all">All access</option>
+            <option value="approved">Approved</option>
+            <option value="request">Requires approval</option>
+          </select>
+
+          <select id="filter-country" aria-label="Filter by country" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant ps-gutter-md pe-8 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            <option value="all">All countries</option>
+            <option value="US">US only</option>
+            <option value="US, CA">US &amp; Canada</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Action Feedback Banner -->
+      <div id="portal-offer-banner" class="hidden items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md rounded bg-light-primary-container dark:bg-dark-primary-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="material-symbols-outlined text-headline-md text-light-on-primary-container dark:text-dark-on-primary-container" aria-hidden="true">check_circle</span>
+          <span id="portal-banner-prefix" data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-container dark:text-dark-on-primary-container">Tracking link copied:</span>
+          <code id="portal-banner-value" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-primary-container dark:text-dark-on-primary-container truncate"></code>
+        </div>
+        <button id="dismiss-portal-banner" type="button" aria-label="Dismiss notification" class="text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-80">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Offers Card Grid -->
+      <section aria-label="Offers catalog" id="offers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+        <!-- Card 1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-vertical="Auto Insurance" data-access="approved" data-country="US" class="offer-card h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Approved</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Auto Insurance Quote</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1042 · CPL · getmyfreequote.xyz</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$20.50</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per lead</p>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">High-intent US drivers comparing multi-policy auto quotes. Daily cap: 500 leads.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs" title="Desktop, Mobile">
+                <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+              </span>
+            </div>
+
+            <button type="button" data-tracking-url="https://getmyfreequote.xyz/c/pub204/ofr1042?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+              <span data-design-text-token="label-md" class="btn-label">Get link</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-vertical="Home Services" data-access="approved" data-country="US, CA" class="offer-card h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Approved</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Home Renovation Leads</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1039 · CPL · homeprosdirect.io</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$26.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per lead</p>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Kitchen, roofing, and solar estimates for homeowners. Search and native approved.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">US, CA</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs" title="Desktop, Mobile, Tablet">
+                <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Tablet">tablet_mac</span>
+              </span>
+            </div>
+
+            <button type="button" data-tracking-url="https://homeprosdirect.io/c/pub204/ofr1039?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+              <span data-design-text-token="label-md" class="btn-label">Get link</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 3 (Requires Approval) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-vertical="Health &amp; Medicare" data-access="request" data-country="US" class="offer-card h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">Approval required</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Medicare Advantage 2026</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1019 · CPA · everquote.xyz</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$65.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per qualified call</p>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">CMS-compliant inbound Medicare enrollment leads. Requires pre-lander review.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs" title="Desktop, Mobile">
+                <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+              </span>
+            </div>
+
+            <button type="button" data-offer-name="Medicare Advantage 2026" class="request-access-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-body-md req-icon" aria-hidden="true">lock_open</span>
+              <span data-design-text-token="label-md" class="req-label">Request access</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-vertical="Pet &amp; Life" data-access="approved" data-country="US" class="offer-card h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Approved</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">PetShield Comprehensive</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1035 · CPA · petshieldhq.com</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$28.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per policy</p>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Accident and wellness plans for dogs and cats. Fast mobile checkout flow.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs" title="Mobile, Tablet">
+                <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Tablet">tablet_mac</span>
+              </span>
+            </div>
+
+            <button type="button" data-tracking-url="https://petshieldhq.com/c/pub204/ofr1035?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+              <span data-design-text-token="label-md" class="btn-label">Get link</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 5 (Requires Approval) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-vertical="Pet &amp; Life" data-access="request" data-country="US, CA" class="offer-card h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">Approval required</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Term Life Express Quote</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1051 · CPL · everquote.xyz</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$42.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per lead</p>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Instant no-exam term life quotes for adults 25–60. Search &amp; email traffic only.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">US, CA</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs" title="Desktop, Mobile">
+                <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+              </span>
+            </div>
+
+            <button type="button" data-offer-name="Term Life Express Quote" class="request-access-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+              <span class="material-symbols-outlined text-body-md req-icon" aria-hidden="true">lock_open</span>
+              <span data-design-text-token="label-md" class="req-label">Request access</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-vertical="Home Services" data-access="approved" data-country="US" class="offer-card h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="inline-flex self-start items-center px-gutter-sm py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Top EPC</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Home Warranty Direct</h2>
+                <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">OFR-1048 · CPL · homeprosdirect.io</p>
+              </div>
+              <div class="text-end shrink-0">
+                <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$48.00</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">per lead</p>
+              </div>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Appliance and HVAC protection plans with 1-step zip code pre-fill.</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs" title="Allowed countries">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">public</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">US</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs" title="Desktop, Mobile">
+                <span class="material-symbols-outlined text-body-md" aria-label="Desktop">computer</span>
+                <span class="material-symbols-outlined text-body-md" aria-label="Mobile">smartphone</span>
+              </span>
+            </div>
+
+            <button type="button" data-tracking-url="https://homeprosdirect.io/c/pub204/ofr1048?sub1=" class="get-link-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-body-md btn-icon" aria-hidden="true">link</span>
+              <span data-design-text-token="label-md" class="btn-label">Get link</span>
+            </button>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('brand-theme') === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeToggle.addEventListener('click', function () {
+        const nextDark = !htmlEl.classList.contains('dark');
+        htmlEl.classList.toggle('dark', nextDark);
+        themeIcon.textContent = nextDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('brand-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      // Filtering
+      const searchInput = document.getElementById('offer-search-input');
+      const verticalSelect = document.getElementById('filter-vertical');
+      const accessSelect = document.getElementById('filter-access');
+      const countrySelect = document.getElementById('filter-country');
+      const cards = document.querySelectorAll('.offer-card');
+      const countBadge = document.getElementById('offers-count-badge');
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const v = verticalSelect.value;
+        const a = accessSelect.value;
+        const c = countrySelect.value;
+        let visible = 0;
+        cards.forEach(function (card) {
+          const matchQ = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+          const matchV = v === 'all' || card.getAttribute('data-vertical') === v;
+          const matchA = a === 'all' || card.getAttribute('data-access') === a;
+          const matchC = c === 'all' || card.getAttribute('data-country') === c;
+          const show = matchQ && matchV && matchA && matchC;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+        countBadge.textContent = 'Showing ' + visible + (visible === 1 ? ' offer' : ' offers');
+      }
+      searchInput.addEventListener('input', applyFilters);
+      verticalSelect.addEventListener('change', applyFilters);
+      accessSelect.addEventListener('change', applyFilters);
+      countrySelect.addEventListener('change', applyFilters);
+
+      // Banner helper
+      const banner = document.getElementById('portal-offer-banner');
+      const bannerPrefix = document.getElementById('portal-banner-prefix');
+      const bannerVal = document.getElementById('portal-banner-value');
+      document.getElementById('dismiss-portal-banner').addEventListener('click', function () {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      });
+
+      // Get link
+      document.querySelectorAll('.get-link-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const url = btn.getAttribute('data-tracking-url') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(function () {});
+          }
+          bannerPrefix.textContent = 'Tracking link copied:';
+          bannerVal.textContent = url;
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+          const lbl = btn.querySelector('.btn-label');
+          const icn = btn.querySelector('.btn-icon');
+          if (lbl) lbl.textContent = 'Copied';
+          if (icn) icn.textContent = 'check';
+          setTimeout(function () {
+            if (lbl) lbl.textContent = 'Get link';
+            if (icn) icn.textContent = 'link';
+          }, 2000);
+        });
+      });
+
+      // Request access
+      document.querySelectorAll('.request-access-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const name = btn.getAttribute('data-offer-name') || 'Offer';
+          const lbl = btn.querySelector('.req-label');
+          const icn = btn.querySelector('.req-icon');
+          if (lbl) lbl.textContent = 'Requested';
+          if (icn) icn.textContent = 'hourglass_top';
+          btn.disabled = true;
+          btn.classList.add('opacity-70');
+          bannerPrefix.textContent = 'Access requested:';
+          bannerVal.textContent = name + ' — your account manager will review within 24h.';
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

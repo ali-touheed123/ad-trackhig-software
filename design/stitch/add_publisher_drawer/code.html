@@ -1,0 +1,905 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Publisher — Brand Performance Tracking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div id="app-shell" class="min-h-[1024px] flex w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="w-60 shrink-0 min-h-[1024px] bg-light-surface dark:bg-dark-surface border-e border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between transition-colors duration-state-change ease-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-14 px-gutter-lg flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <a href="#overview" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+            <svg class="w-6 h-6 text-light-primary dark:text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"></rect>
+              <rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M13 7H17C18.1046 7 19 7.89543 19 9V11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M11 17H7C5.89543 17 5 16.1046 5 15V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <span id="brand-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Brand</span>
+          </a>
+          <button id="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="p-gutter-md flex flex-col gap-gutter-xs">
+          <a href="#overview" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Overview</span>
+          </a>
+
+          <a href="#offers" class="nav-item flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">layers</span>
+              <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Offers</span>
+            </span>
+            <span data-design-text-token="label-sm" class="nav-label font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">973</span>
+          </a>
+
+          <a href="#publishers" aria-current="page" class="nav-item flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Publishers</span>
+            </span>
+            <span data-design-text-token="label-sm" class="nav-label font-label text-label-sm text-light-on-primary-container dark:text-dark-on-primary-container tabular-nums">14</span>
+          </a>
+
+          <a href="#traffic" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">swap_calls</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Traffic</span>
+          </a>
+
+          <a href="#reports" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Reports</span>
+          </a>
+
+          <a href="#finance" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Finance</span>
+          </a>
+
+          <a href="#settings" class="nav-item flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="nav-label font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div class="nav-label flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tracker online</span>
+          </span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">14ms</span>
+        </div>
+        <button id="rtl-toggle-btn" type="button" class="nav-label flex items-center justify-between px-gutter-sm py-1.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Layout direction</span>
+          <span id="rtl-badge" data-design-text-token="mono-xs" class="px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-xs">LTR</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="h-14 sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-2xl flex items-center justify-between gap-gutter-lg">
+        <div class="flex-1 max-w-md">
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary">
+            <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
+            <input id="global-search-input" type="search" aria-label="Search offers, publishers, click IDs" placeholder="Search offers, publishers, click IDs…" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+            <kbd class="shrink-0 px-1.5 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="mono-xs">Ctrl K</span>
+            </kbd>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="date-range-btn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Dec 3 – Dec 9, 2026</span>
+            <span class="text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">|</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">EST (UTC-5)</span>
+          </button>
+
+          <button id="notifications-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 end-1.5 w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+          </button>
+
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+            <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button id="user-menu-btn" type="button" aria-label="Operator account menu" class="inline-flex items-center gap-gutter-sm ps-gutter-xs pe-gutter-sm py-1 rounded-md hover:bg-light-surface-container">
+            <span class="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">AR</span>
+              <span class="absolute bottom-0 end-0 w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text ring-2 ring-light-surface dark:ring-dark-surface"></span>
+            </span>
+            <span class="hidden lg:flex flex-col items-start">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface leading-none">Ali Raza</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Operator</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Analytical Canvas -->
+      <main class="flex-1 p-gutter-2xl flex flex-col gap-gutter-lg max-w-[1440px] w-full mx-auto">
+
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Publishers</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Manage affiliate publishers, sub-publisher accounts, balances, and custom payout tiers.
+            </p>
+          </div>
+          <button id="open-add-publisher-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Add publisher</span>
+          </button>
+        </div>
+
+        <!-- Tabs + Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+          <div role="tablist" aria-label="Publisher status filters" class="flex items-center gap-gutter-xl">
+            <button type="button" role="tab" aria-selected="true" class="pb-gutter-sm border-b-2 border-light-primary dark:border-dark-primary font-label text-label-md text-light-primary dark:text-dark-on-primary-container">All (14)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Active (10)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Pending (2)</button>
+            <button type="button" role="tab" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Paused (2)</button>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <input id="pub-search" type="search" placeholder="Search publishers…" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            <select id="pub-type-filter" aria-label="Filter by type" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <option value="all">All types</option>
+              <option value="Publisher">Publisher</option>
+              <option value="Sub-publisher">Sub-publisher</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Publishers Table -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="compact" class="w-full overflow-x-auto bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded">
+          <table class="w-full border-collapse text-start">
+            <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant sticky top-0 z-10">
+              <tr>
+                <th scope="col" class="px-gutter-lg py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Name</th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Type</th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Clicks</th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Conversions</th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Balance</th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Last active</th>
+                <th scope="col" class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+
+              <tr class="pub-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">MM</span>
+                    <div class="flex flex-col">
+                      <a href="#profile-204" class="font-label text-label-md text-light-primary dark:text-dark-on-primary-container hover:underline">Meridian Media</a>
+                      <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-204</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Publisher</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Active</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">11,420</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">418</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$4,820.00</td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text"></span>
+                    <span>Online now</span>
+                  </span>
+                </td>
+                <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">login</span>
+                      <span>Log in as</span>
+                    </button>
+                    <button type="button" aria-label="More actions for Meridian Media" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">more_horiz</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="pub-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">PC</span>
+                    <div class="flex flex-col">
+                      <a href="#profile-189" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:underline">PeakClick Digital</a>
+                      <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-189</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Publisher</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Active</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">8,640</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">294</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$3,410.50</td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-2 h-2 rounded-full bg-light-status-active-text dark:bg-dark-status-active-text"></span>
+                    <span>Online now</span>
+                  </span>
+                </td>
+                <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">login</span>
+                      <span>Log in as</span>
+                    </button>
+                    <button type="button" aria-label="More actions for PeakClick Digital" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">more_horiz</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="pub-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">NB</span>
+                    <div class="flex flex-col">
+                      <a href="#profile-312" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:underline">NorthBridge Traffic</a>
+                      <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">SUB-312</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Sub-publisher</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Active</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">5,910</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">182</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$2,190.00</td>
+                <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">42m ago</td>
+                <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">login</span>
+                      <span>Log in as</span>
+                    </button>
+                    <button type="button" aria-label="More actions for NorthBridge Traffic" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">more_horiz</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="pub-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">CV</span>
+                    <div class="flex flex-col">
+                      <a href="#profile-145" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:underline">ClearView Leads</a>
+                      <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-145</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Publisher</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">Pending</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,280</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">31</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$640.00</td>
+                <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3h ago</td>
+                <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">login</span>
+                      <span>Log in as</span>
+                    </button>
+                    <button type="button" aria-label="More actions for ClearView Leads" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">more_horiz</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="pub-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">SL</span>
+                    <div class="flex flex-col">
+                      <a href="#profile-098" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:underline">Summit Lead Group</a>
+                      <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">SUB-098</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Sub-publisher</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-paused-bg dark:bg-dark-status-paused-bg text-light-status-paused-text dark:text-dark-status-paused-text font-label text-label-sm">Paused</span>
+                </td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">940</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">18</td>
+                <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$380.00</td>
+                <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">4d ago</td>
+                <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">login</span>
+                      <span>Log in as</span>
+                    </button>
+                    <button type="button" aria-label="More actions for Summit Lead Group" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant hover:bg-light-surface-container">
+                      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">more_horiz</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+            </tbody>
+            <tfoot class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
+              <tr>
+                <td class="px-gutter-lg py-gutter-sm text-light-on-surface dark:text-dark-on-surface" colspan="3">Total (5 shown)</td>
+                <td class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">28,190</td>
+                <td class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">943</td>
+                <td class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">$11,440.50</td>
+                <td class="px-gutter-sm py-gutter-sm" colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Publisher Slide-Over Drawer -->
+  <div id="add-publisher-overlay" class="absolute inset-0 z-40 flex justify-end min-h-[1024px]" role="dialog" aria-modal="true" aria-labelledby="add-pub-drawer-title" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Scrim -->
+    <div id="add-pub-backdrop" class="fixed inset-0 bg-slate-950/35 dark:bg-slate-950/60 transition-opacity duration-surface-enter"></div>
+
+    <!-- Drawer Panel -->
+    <aside id="add-publisher-drawer" class="relative z-10 w-[480px] max-w-full bg-light-surface dark:bg-dark-surface border-s border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Drawer Header -->
+        <header class="px-gutter-xl py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <h2 id="add-pub-drawer-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Add publisher</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">Create a partner account, assign offers, and send an onboarding invite.</p>
+          </div>
+          <button id="close-add-pub-btn" type="button" aria-label="Close drawer" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Drawer Form -->
+        <form id="add-publisher-form" onsubmit="return false;" class="px-gutter-xl py-gutter-lg flex flex-col gap-gutter-sm">
+
+          <!-- Name & Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pub-name-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Name</label>
+              <input id="pub-name-input" type="text" value="Harborview Media" placeholder="e.g. Harborview Media" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pub-email-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Email</label>
+              <input id="pub-email-input" type="email" value="ops@harborviewmedia.com" placeholder="partner@company.com" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+          </div>
+
+          <!-- Account Type (Publisher or Sub-publisher) -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Account type</span>
+            <div role="radiogroup" aria-label="Account type" class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" data-pub-type="Publisher" aria-checked="true" class="pub-type-btn flex items-start gap-gutter-sm p-gutter-md rounded-md border border-light-primary dark:border-dark-primary bg-light-primary-container/50 dark:bg-dark-primary-container/50 text-start transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-primary dark:text-dark-on-primary-container shrink-0 mt-0.5" aria-hidden="true">person</span>
+                <span class="flex flex-col">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Publisher</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Direct traffic partner</span>
+                </span>
+              </button>
+              <button type="button" data-pub-type="Sub-publisher" aria-checked="false" class="pub-type-btn flex items-start gap-gutter-sm p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-start hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">hub</span>
+                <span class="flex flex-col">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Sub-publisher</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nested under a parent</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Send Invite Email Switch (No admin-typed password) -->
+          <div class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Send invite email</span>
+              <span id="invite-helper-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Partner sets their own password via one-time link.</span>
+            </div>
+            <button id="send-invite-switch" type="button" role="switch" aria-checked="true" aria-label="Send invite email" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change">
+              <span id="send-invite-knob" class="translate-x-5 inline-block h-5 w-5 mt-0.5 ms-0.5 rounded-full bg-light-surface dark:bg-dark-on-surface transition-transform duration-state-change"></span>
+            </button>
+          </div>
+
+          <!-- Assigned Offers (Searchable Multi-select) -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="offer-multiselect-search" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Assigned offers</label>
+              <span id="selected-offers-count" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-on-primary-container tabular-nums">2 selected</span>
+            </div>
+
+            <!-- Selected Offer Chips -->
+            <div id="selected-offer-chips" class="flex flex-wrap gap-1.5">
+              <span data-offer-chip="OFF-104" class="inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+                <span>Auto Insurance — Tier 1 ($32)</span>
+                <button type="button" aria-label="Remove Auto Insurance" class="remove-offer-chip inline-flex items-center justify-center w-4 h-4 rounded-sm hover:bg-light-primary/15">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                </button>
+              </span>
+              <span data-offer-chip="OFF-218" class="inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+                <span>Home Warranty Direct ($48)</span>
+                <button type="button" aria-label="Remove Home Warranty Direct" class="remove-offer-chip inline-flex items-center justify-center w-4 h-4 rounded-sm hover:bg-light-primary/15">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                </button>
+              </span>
+            </div>
+
+            <!-- Searchable Offer Picker -->
+            <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface overflow-hidden">
+              <div class="flex items-center gap-gutter-sm px-gutter-md py-1.5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <span class="material-symbols-outlined text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">search</span>
+                <input id="offer-multiselect-search" type="search" placeholder="Filter offers by name or ID…" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+              </div>
+              <div id="offer-options-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <label class="offer-opt-row flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-offer-id="OFF-104" data-offer-label="Auto Insurance — Tier 1 ($32)">
+                  <span class="flex items-center gap-gutter-sm min-w-0">
+                    <input type="checkbox" checked class="offer-opt-cb rounded-sm border-light-outline dark:border-dark-outline text-light-primary focus:ring-0">
+                    <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Auto Insurance — Tier 1 Quotes</span>
+                  </span>
+                  <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">$32.00 CPA</span>
+                </label>
+                <label class="offer-opt-row flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-offer-id="OFF-218" data-offer-label="Home Warranty Direct ($48)">
+                  <span class="flex items-center gap-gutter-sm min-w-0">
+                    <input type="checkbox" checked class="offer-opt-cb rounded-sm border-light-outline dark:border-dark-outline text-light-primary focus:ring-0">
+                    <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Home Warranty Direct — Inbound</span>
+                  </span>
+                  <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">$48.00 CPL</span>
+                </label>
+                <label class="offer-opt-row flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-offer-id="OFF-305" data-offer-label="Medicare Advantage 2026 ($65)">
+                  <span class="flex items-center gap-gutter-sm min-w-0">
+                    <input type="checkbox" class="offer-opt-cb rounded-sm border-light-outline dark:border-dark-outline text-light-primary focus:ring-0">
+                    <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">Medicare Advantage 2026</span>
+                  </span>
+                  <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">$65.00 CPA</span>
+                </label>
+                <label class="offer-opt-row flex items-center justify-between gap-gutter-sm px-gutter-md py-1.5 cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low" data-offer-id="OFF-412" data-offer-label="PetShield Comprehensive ($28)">
+                  <span class="flex items-center gap-gutter-sm min-w-0">
+                    <input type="checkbox" class="offer-opt-cb rounded-sm border-light-outline dark:border-dark-outline text-light-primary focus:ring-0">
+                    <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">PetShield Comprehensive</span>
+                  </span>
+                  <span class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">$28.00 CPA</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Default Postback URL -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="pub-postback-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Default postback URL</label>
+            <input id="pub-postback-input" type="url" value="https://track.harborviewmedia.com/pb?cid={click_id}&amp;payout={payout}" placeholder="https://partner.com/pb?cid={click_id}" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1.5 font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            <div class="flex flex-wrap items-center gap-1">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant me-1">Insert macro:</span>
+              <button type="button" data-macro="{click_id}" class="macro-btn px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">{click_id}</button>
+              <button type="button" data-macro="{payout}" class="macro-btn px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">{payout}</button>
+              <button type="button" data-macro="{offer_id}" class="macro-btn px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">{offer_id}</button>
+              <button type="button" data-macro="{sub1}" class="macro-btn px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">{sub1}</button>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="pub-notes-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Notes</label>
+            <textarea id="pub-notes-input" rows="2" placeholder="Internal operator notes, traffic source details, or compliance terms…" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">US search &amp; native media buyer. Net-15 ACH terms approved by finance.</textarea>
+          </div>
+
+          <!-- Tags -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="pub-tag-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Tags</label>
+            <div class="flex flex-wrap items-center gap-1.5 p-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+              <div id="pub-tags-list" class="flex flex-wrap items-center gap-1.5">
+                <span class="pub-tag-chip inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">
+                  <span>us-auto</span>
+                  <button type="button" aria-label="Remove us-auto tag" class="remove-tag-btn inline-flex items-center justify-center w-4 h-4 rounded-full hover:bg-light-surface-container-high">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                  </button>
+                </span>
+                <span class="pub-tag-chip inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">
+                  <span>tier-1</span>
+                  <button type="button" aria-label="Remove tier-1 tag" class="remove-tag-btn inline-flex items-center justify-center w-4 h-4 rounded-full hover:bg-light-surface-container-high">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                  </button>
+                </span>
+                <span class="pub-tag-chip inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">
+                  <span>direct-media</span>
+                  <button type="button" aria-label="Remove direct-media tag" class="remove-tag-btn inline-flex items-center justify-center w-4 h-4 rounded-full hover:bg-light-surface-container-high">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+                  </button>
+                </span>
+              </div>
+              <input id="pub-tag-input" type="text" placeholder="Add tag…" class="flex-1 min-w-24 bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+            </div>
+          </div>
+
+          <p id="add-pub-feedback" class="hidden font-body text-body-sm text-light-status-active-text dark:text-dark-status-active-text"></p>
+        </form>
+      </div>
+
+      <!-- Drawer Footer -->
+      <footer class="px-gutter-xl py-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-end gap-gutter-sm">
+        <button id="cancel-add-pub-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container">Cancel</button>
+        <button id="submit-add-pub-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+          <span id="submit-add-pub-label" data-design-text-token="label-md">Create &amp; send invite</span>
+        </button>
+      </footer>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('brand-theme') === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        const isDark = htmlEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('brand-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+      const sidebar = document.getElementById('sidebar');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      const brandName = document.getElementById('brand-name');
+      const navLabels = document.querySelectorAll('.nav-label');
+      let collapsed = false;
+      collapseBtn.addEventListener('click', function () {
+        collapsed = !collapsed;
+        sidebar.classList.toggle('w-60', !collapsed);
+        sidebar.classList.toggle('w-16', collapsed);
+        brandName.classList.toggle('hidden', collapsed);
+        navLabels.forEach(function (el) { el.classList.toggle('hidden', collapsed); });
+      });
+      const rtlBtn = document.getElementById('rtl-toggle-btn');
+      const rtlBadge = document.getElementById('rtl-badge');
+      rtlBtn.addEventListener('click', function () {
+        const isRtl = htmlEl.getAttribute('dir') === 'rtl';
+        htmlEl.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+        rtlBadge.textContent = isRtl ? 'LTR' : 'RTL';
+      });
+
+      // Add Publisher Drawer controls
+      const overlay = document.getElementById('add-publisher-overlay');
+      const backdrop = document.getElementById('add-pub-backdrop');
+      const openBtn = document.getElementById('open-add-publisher-btn');
+      const closeBtn = document.getElementById('close-add-pub-btn');
+      const cancelBtn = document.getElementById('cancel-add-pub-btn');
+      function closeDrawer() { overlay.classList.add('hidden'); }
+      function openDrawer() { overlay.classList.remove('hidden'); }
+      if (openBtn) openBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+      // Account type toggle
+      const typeBtns = document.querySelectorAll('.pub-type-btn');
+      typeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          typeBtns.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-checked', active ? 'true' : 'false');
+            b.classList.toggle('border-light-primary', active);
+            b.classList.toggle('dark:border-dark-primary', active);
+            b.classList.toggle('bg-light-primary-container/50', active);
+            b.classList.toggle('dark:bg-dark-primary-container/50', active);
+            b.classList.toggle('border-light-outline-variant', !active);
+            b.classList.toggle('dark:border-dark-outline-variant', !active);
+            b.classList.toggle('bg-light-surface', !active);
+            b.classList.toggle('dark:bg-dark-surface', !active);
+          });
+        });
+      });
+
+      // Send invite email switch
+      const inviteSwitch = document.getElementById('send-invite-switch');
+      const inviteKnob = document.getElementById('send-invite-knob');
+      const inviteHelper = document.getElementById('invite-helper-text');
+      const submitLabel = document.getElementById('submit-add-pub-label');
+      inviteSwitch.addEventListener('click', function () {
+        const checked = inviteSwitch.getAttribute('aria-checked') === 'true';
+        const next = !checked;
+        inviteSwitch.setAttribute('aria-checked', next ? 'true' : 'false');
+        inviteSwitch.classList.toggle('bg-light-primary', next);
+        inviteSwitch.classList.toggle('dark:bg-dark-primary', next);
+        inviteSwitch.classList.toggle('bg-light-surface-container-high', !next);
+        inviteSwitch.classList.toggle('dark:bg-dark-surface-container-high', !next);
+        inviteKnob.classList.toggle('translate-x-5', next);
+        inviteKnob.classList.toggle('translate-x-0', !next);
+        inviteHelper.textContent = next
+          ? 'Partner sets their own password via one-time link.'
+          : 'Account will be created without sending an invite email.';
+        submitLabel.textContent = next ? 'Create & send invite' : 'Create publisher';
+      });
+
+      // Assigned offers searchable multi-select
+      const offerSearch = document.getElementById('offer-multiselect-search');
+      const offerRows = document.querySelectorAll('.offer-opt-row');
+      const chipsWrap = document.getElementById('selected-offer-chips');
+      const countEl = document.getElementById('selected-offers-count');
+
+      function syncOfferChips() {
+        chipsWrap.innerHTML = '';
+        let count = 0;
+        offerRows.forEach(function (row) {
+          const cb = row.querySelector('.offer-opt-cb');
+          if (cb && cb.checked) {
+            count++;
+            const id = row.getAttribute('data-offer-id');
+            const label = row.getAttribute('data-offer-label');
+            const chip = document.createElement('span');
+            chip.setAttribute('data-offer-chip', id);
+            chip.className = 'inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm';
+            chip.innerHTML = '<span>' + label + '</span><button type="button" aria-label="Remove ' + label + '" class="remove-offer-chip inline-flex items-center justify-center w-4 h-4 rounded-sm hover:bg-light-primary/15"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span></button>';
+            chip.querySelector('.remove-offer-chip').addEventListener('click', function () {
+              cb.checked = false;
+              syncOfferChips();
+            });
+            chipsWrap.appendChild(chip);
+          }
+        });
+        countEl.textContent = count + ' selected';
+      }
+
+      offerRows.forEach(function (row) {
+        const cb = row.querySelector('.offer-opt-cb');
+        if (cb) cb.addEventListener('change', syncOfferChips);
+      });
+      document.querySelectorAll('.remove-offer-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.closest('[data-offer-chip]').getAttribute('data-offer-chip');
+          const row = document.querySelector('.offer-opt-row[data-offer-id="' + id + '"]');
+          if (row) row.querySelector('.offer-opt-cb').checked = false;
+          syncOfferChips();
+        });
+      });
+      offerSearch.addEventListener('input', function () {
+        const q = offerSearch.value.trim().toLowerCase();
+        offerRows.forEach(function (row) {
+          const text = row.textContent.toLowerCase();
+          row.classList.toggle('hidden', q && text.indexOf(q) === -1);
+        });
+      });
+
+      // Macro quick-insert
+      const pbInput = document.getElementById('pub-postback-input');
+      document.querySelectorAll('.macro-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const macro = btn.getAttribute('data-macro');
+          pbInput.value = pbInput.value + (pbInput.value.indexOf('?') !== -1 ? '&' : '?') + 'param=' + macro;
+          pbInput.focus();
+        });
+      });
+
+      // Tags input
+      const tagInput = document.getElementById('pub-tag-input');
+      const tagsList = document.getElementById('pub-tags-list');
+      function bindTagRemove(btn) {
+        btn.addEventListener('click', function () {
+          btn.closest('.pub-tag-chip').remove();
+        });
+      }
+      document.querySelectorAll('.remove-tag-btn').forEach(bindTagRemove);
+      tagInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          const val = tagInput.value.trim().replace(/,$/, '');
+          if (!val) return;
+          const chip = document.createElement('span');
+          chip.className = 'pub-tag-chip inline-flex items-center gap-1 ps-gutter-sm pe-1 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-sm';
+          chip.innerHTML = '<span>' + val + '</span><button type="button" aria-label="Remove ' + val + ' tag" class="remove-tag-btn inline-flex items-center justify-center w-4 h-4 rounded-full hover:bg-light-surface-container-high"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span></button>';
+          bindTagRemove(chip.querySelector('.remove-tag-btn'));
+          tagsList.appendChild(chip);
+          tagInput.value = '';
+        }
+      });
+
+      // Submit feedback
+      const submitBtn = document.getElementById('submit-add-pub-btn');
+      const feedbackEl = document.getElementById('add-pub-feedback');
+      submitBtn.addEventListener('click', function () {
+        const name = document.getElementById('pub-name-input').value.trim() || 'New publisher';
+        const inviteOn = inviteSwitch.getAttribute('aria-checked') === 'true';
+        feedbackEl.textContent = inviteOn
+          ? 'Publisher "' + name + '" created and invite email queued.'
+          : 'Publisher "' + name + '" created.';
+        feedbackEl.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

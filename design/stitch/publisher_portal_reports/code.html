@@ -1,0 +1,488 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — Publisher Portal — Brand Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Publisher Portal Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-2xl h-14 flex items-center justify-between gap-gutter-xl">
+        <div class="flex items-center gap-section">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-md">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hub</span>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Brand</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Partner</span>
+          </a>
+
+          <nav aria-label="Publisher navigation" class="flex items-center gap-gutter-xs">
+            <a href="#dashboard" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="#offers" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Offers</span>
+            </a>
+            <a href="#reports" aria-current="page" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Reports</span>
+            </a>
+            <a href="#payments" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Payments</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Dec 3 – Dec 9, 2026</span>
+          </div>
+
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm ps-gutter-sm border-s border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">MM</span>
+            </span>
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Meridian Media</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-204</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-2xl py-gutter-2xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header + Simple Date Range -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">Reports</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+            Daily performance summary across your approved offers (EST · UTC-5).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="inline-flex items-center p-0.5 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Date range">
+            <button type="button" data-range="7d" class="report-range-btn px-gutter-md py-1 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">Last 7 days</button>
+            <button type="button" data-range="14d" class="report-range-btn px-gutter-md py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Last 14 days</button>
+            <button type="button" data-range="30d" class="report-range-btn px-gutter-md py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Last 30 days</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary KPI Strip -->
+      <section aria-label="Report summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Clicks</span>
+          <p id="kpi-clicks" data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">11,420</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Avg. 1,631 / day</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Conversions</span>
+          <p id="kpi-convs" data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">418</p>
+          <span id="kpi-cr" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.66% conversion rate</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Earnings</span>
+          <p id="kpi-earnings" data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$9,482.50</p>
+          <span id="kpi-epc" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.83 EPC</span>
+        </article>
+      </section>
+
+      <!-- Trend Chart -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden">
+        <header class="px-gutter-xl py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Daily earnings and clicks</h2>
+          <div class="flex items-center gap-gutter-lg">
+            <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high" aria-hidden="true"></span>
+              <span>Clicks</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+              <span>Earnings ($)</span>
+            </span>
+          </div>
+        </header>
+        <div class="p-gutter-xl">
+          <svg id="report-chart" viewBox="0 0 960 210" class="w-full h-52 overflow-visible" role="img" aria-label="Daily earnings and clicks chart">
+            <g class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="48" y1="20" x2="936" y2="20"></line>
+              <line x1="48" y1="68" x2="936" y2="68"></line>
+              <line x1="48" y1="116" x2="936" y2="116"></line>
+              <line x1="48" y1="164" x2="936" y2="164"></line>
+            </g>
+            <line x1="48" y1="180" x2="936" y2="180" class="stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1"></line>
+            <g class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-body text-body-sm" text-anchor="end">
+              <text x="40" y="24">$2.0k</text>
+              <text x="40" y="72">$1.5k</text>
+              <text x="40" y="120">$1.0k</text>
+              <text x="40" y="168">$500</text>
+            </g>
+            <g id="rep-bars"></g>
+            <path id="rep-line" fill="none" class="stroke-light-primary dark:stroke-dark-primary" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <g id="rep-dots"></g>
+            <g id="rep-x-labels" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-body text-body-sm" text-anchor="middle"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Daily Performance Table -->
+      <section data-component-id="table-standard" data-component-type="table" data-component-variant="compact" class="w-full overflow-x-auto bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded">
+        <table class="w-full border-collapse text-start">
+          <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <tr>
+              <th scope="col" class="px-gutter-lg py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Date</th>
+              <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Clicks</th>
+              <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Conversions</th>
+              <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">CR</th>
+              <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">EPC</th>
+              <th scope="col" class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Earnings</th>
+            </tr>
+          </thead>
+          <tbody id="report-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 9, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,640</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">58</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.54%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.81</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,328.40</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 8, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,840</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">72</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.91%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.89</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,637.60</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 7, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,740</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">68</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.91%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.88</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,531.20</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 6, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,690</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">64</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.79%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.86</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,453.40</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 5, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,510</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">52</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.44%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.78</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,177.80</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 4, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,580</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">56</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.54%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.80</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,264.00</td>
+            </tr>
+            <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+              <td class="px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 3, 2026</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">1,420</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">48</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">3.38%</td>
+              <td class="px-gutter-sm py-gutter-sm text-end font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">$0.77</td>
+              <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,090.10</td>
+            </tr>
+          </tbody>
+          <tfoot class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
+            <tr>
+              <td class="px-gutter-lg py-gutter-sm text-light-on-surface dark:text-dark-on-surface">Total</td>
+              <td id="foot-clicks" class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">11,420</td>
+              <td id="foot-convs" class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">418</td>
+              <td id="foot-cr" class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">3.66%</td>
+              <td id="foot-epc" class="px-gutter-sm py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">$0.83</td>
+              <td id="foot-earnings" class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end text-light-on-surface dark:text-dark-on-surface tabular-nums">$9,482.50</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('brand-theme') === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeToggle.addEventListener('click', function () {
+        const nextDark = !htmlEl.classList.contains('dark');
+        htmlEl.classList.toggle('dark', nextDark);
+        themeIcon.textContent = nextDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('brand-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      const ranges = {
+        '7d': {
+          clicks: '11,420', convs: '418', cr: '3.66% conversion rate', earnings: '$9,482.50', epc: '$0.83 EPC',
+          labels: ['Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9'],
+          clickPts: [1420, 1580, 1510, 1690, 1740, 1840, 1640],
+          earnPts: [1090, 1264, 1178, 1453, 1531, 1638, 1328]
+        },
+        '14d': {
+          clicks: '21,890', convs: '792', cr: '3.62% conversion rate', earnings: '$18,140.00', epc: '$0.83 EPC',
+          labels: ['Nov 26', 'Nov 28', 'Nov 30', 'Dec 2', 'Dec 4', 'Dec 6', 'Dec 9'],
+          clickPts: [1310, 1480, 1520, 1610, 1580, 1690, 1640],
+          earnPts: [1020, 1190, 1240, 1360, 1264, 1453, 1328]
+        },
+        '30d': {
+          clicks: '46,340', convs: '1,648', cr: '3.56% conversion rate', earnings: '$37,920.00', epc: '$0.82 EPC',
+          labels: ['Nov 10', 'Nov 15', 'Nov 20', 'Nov 25', 'Nov 30', 'Dec 5', 'Dec 9'],
+          clickPts: [1220, 1340, 1450, 1490, 1520, 1740, 1640],
+          earnPts: [950, 1080, 1180, 1220, 1240, 1531, 1328]
+        }
+      };
+
+      const barsGroup = document.getElementById('rep-bars');
+      const linePath = document.getElementById('rep-line');
+      const dotsGroup = document.getElementById('rep-dots');
+      const xLabelsGroup = document.getElementById('rep-x-labels');
+
+      function renderChart(key) {
+        const d = ranges[key];
+        document.getElementById('kpi-clicks').textContent = d.clicks;
+        document.getElementById('kpi-convs').textContent = d.convs;
+        document.getElementById('kpi-cr').textContent = d.cr;
+        document.getElementById('kpi-earnings').textContent = d.earnings;
+        document.getElementById('kpi-epc').textContent = d.epc;
+
+        const left = 64, right = 920, base = 180, top = 24, height = base - top;
+        const maxC = 2200, maxE = 2000;
+        const step = (right - left) / (d.labels.length - 1);
+        barsGroup.innerHTML = '';
+        dotsGroup.innerHTML = '';
+        xLabelsGroup.innerHTML = '';
+        let pathD = '';
+
+        d.labels.forEach(function (lbl, i) {
+          const cx = left + i * step;
+          const barH = Math.max(4, (d.clickPts[i] / maxC) * height);
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', String(cx - 14));
+          rect.setAttribute('y', String(base - barH));
+          rect.setAttribute('width', '28');
+          rect.setAttribute('height', String(barH));
+          rect.setAttribute('rx', '4');
+          rect.setAttribute('class', 'fill-light-surface-container-high dark:fill-dark-surface-container-high');
+          barsGroup.appendChild(rect);
+
+          const ey = base - (d.earnPts[i] / maxE) * height;
+          pathD += (i === 0 ? 'M ' : ' L ') + cx + ' ' + ey.toFixed(1);
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', String(cx));
+          dot.setAttribute('cy', ey.toFixed(1));
+          dot.setAttribute('r', '4');
+          dot.setAttribute('class', 'fill-light-primary dark:fill-dark-primary stroke-light-surface dark:stroke-dark-surface');
+          dot.setAttribute('stroke-width', '2');
+          dotsGroup.appendChild(dot);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', String(cx));
+          txt.setAttribute('y', '200');
+          txt.textContent = lbl;
+          xLabelsGroup.appendChild(txt);
+        });
+        linePath.setAttribute('d', pathD);
+      }
+
+      document.querySelectorAll('.report-range-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.report-range-btn').forEach(function (b) {
+            b.classList.remove('bg-light-surface', 'dark:bg-dark-surface', 'text-light-on-surface', 'dark:text-dark-on-surface');
+            b.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          btn.classList.add('bg-light-surface', 'dark:bg-dark-surface', 'text-light-on-surface', 'dark:text-dark-on-surface');
+          btn.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          renderChart(btn.getAttribute('data-range'));
+        });
+      });
+
+      renderChart('7d');
+    })();
+  </script>
+
+
+</body></html>

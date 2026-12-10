@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publisher Signup — Brand Partner Program</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col justify-between p-gutter-2xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="max-w-5xl w-full mx-auto flex items-center justify-between gap-gutter-md">
+      <a href="#login" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+        <svg class="w-6 h-6 text-light-primary dark:text-dark-primary shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"></rect>
+          <rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M13 7H17C18.1046 7 19 7.89543 19 9V11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M11 17H7C5.89543 17 5 16.1046 5 15V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Brand</span>
+        <span class="px-gutter-sm py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Partner Program</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="preview-approval-btn" type="button" class="px-gutter-sm py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+          <span data-design-text-token="label-sm">Preview awaiting approval</span>
+        </button>
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+          <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Centered Card -->
+    <main class="w-full max-w-lg mx-auto my-gutter-2xl">
+
+      <!-- STATE 1: Short Application Form -->
+      <article id="signup-form-card" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden flex flex-col">
+        <header class="px-gutter-2xl pt-gutter-2xl pb-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Apply as a publisher</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Tell us about your traffic channels to get instant access to US insurance and lead-gen offers.
+          </p>
+        </header>
+
+        <form id="publisher-signup-form" onsubmit="return false;" class="p-gutter-2xl flex flex-col gap-gutter-lg">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pub-name" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-md">Full name</span>
+              </label>
+              <input id="pub-name" type="text" value="Jordan Vance" required class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pub-company" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-md">Company / Media brand</span>
+              </label>
+              <input id="pub-company" type="text" value="Harborline Digital" required class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pub-email" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-md">Work email</span>
+              </label>
+              <input id="pub-email" type="email" value="jordan@harborlinedigital.com" required class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pub-website" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                <span data-design-text-token="label-md">Website or portfolio</span>
+              </label>
+              <input id="pub-website" type="url" value="https://harborlinedigital.com" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              <span data-design-text-token="label-md">Primary traffic sources</span>
+            </span>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Search</span>
+              </label>
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low cursor-pointer">
+                <input type="checkbox" checked class="rounded-sm text-light-primary focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Social</span>
+              </label>
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded-sm text-light-primary focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Native</span>
+              </label>
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded-sm text-light-primary focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">YouTube</span>
+              </label>
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low cursor-pointer">
+                <input type="checkbox" class="rounded-sm text-light-primary focus:ring-0">
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Email</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="pub-volume" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              <span data-design-text-token="label-md">Estimated monthly clicks</span>
+            </label>
+            <select id="pub-volume" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+              <option>10,000 – 50,000 clicks / mo</option>
+              <option selected>50,000 – 250,000 clicks / mo</option>
+              <option>250,000+ clicks / mo</option>
+            </select>
+          </div>
+
+          <button id="submit-application-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md">Submit application</span>
+          </button>
+        </form>
+
+        <footer class="px-gutter-2xl py-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant text-center">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Already approved? <a href="#login" class="font-label text-label-sm text-light-primary dark:text-dark-on-primary-container hover:underline">Sign in to Partner Portal</a>
+          </span>
+        </footer>
+      </article>
+
+      <!-- STATE 2: Awaiting Approval Confirmation -->
+      <article id="approval-pending-card" class="hidden bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-2xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span class="w-10 h-10 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hourglass_top</span>
+          </span>
+          <span class="inline-flex px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">
+            <span data-design-text-token="label-sm">Awaiting approval</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Application received</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Thanks, <span id="confirm-name" class="font-label text-light-on-surface dark:text-dark-on-surface">Jordan Vance</span>. Our partner compliance team is reviewing <span id="confirm-company" class="font-label text-light-on-surface dark:text-dark-on-surface">Harborline Digital</span> and will email <span id="confirm-email" class="font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface">jordan@harborlinedigital.com</span> within 24 hours.
+          </p>
+        </div>
+
+        <dl class="p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Application ID</dt>
+            <dd class="font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface tabular-nums">APP-2026-8412</dd>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <dt class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Review SLA</dt>
+            <dd class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Within 1 business day</dd>
+          </div>
+        </dl>
+
+        <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm">
+          <button id="edit-application-btn" type="button" class="px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+            <span data-design-text-token="label-md">Edit application</span>
+          </button>
+          <a href="#login" class="font-label text-label-md text-light-primary dark:text-dark-on-primary-container hover:underline">
+            <span data-design-text-token="label-md">Return to sign in →</span>
+          </a>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-5xl w-full mx-auto flex items-center justify-between gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm">Brand Partner Program · Net-15 &amp; Weekly ACH payouts</span>
+      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">partners.brand.io</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('brand-theme') === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeBtn.addEventListener('click', function () {
+        const isDark = htmlEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('brand-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      const formCard = document.getElementById('signup-form-card');
+      const pendingCard = document.getElementById('approval-pending-card');
+      const previewBtn = document.getElementById('preview-approval-btn');
+
+      function showPending() {
+        document.getElementById('confirm-name').textContent = document.getElementById('pub-name').value || 'Jordan Vance';
+        document.getElementById('confirm-company').textContent = document.getElementById('pub-company').value || 'Harborline Digital';
+        document.getElementById('confirm-email').textContent = document.getElementById('pub-email').value || 'jordan@harborlinedigital.com';
+        formCard.classList.add('hidden');
+        pendingCard.classList.remove('hidden');
+        previewBtn.querySelector('span').textContent = 'Back to form';
+      }
+
+      function showForm() {
+        pendingCard.classList.add('hidden');
+        formCard.classList.remove('hidden');
+        previewBtn.querySelector('span').textContent = 'Preview awaiting approval';
+      }
+
+      document.getElementById('submit-application-btn').addEventListener('click', showPending);
+      document.getElementById('edit-application-btn').addEventListener('click', showForm);
+      previewBtn.addEventListener('click', function () {
+        if (pendingCard.classList.contains('hidden')) showPending();
+        else showForm();
+      });
+    })();
+  </script>
+
+
+</body></html>

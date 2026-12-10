@@ -1,0 +1,452 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments — Publisher Portal — Brand Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-violet': '#7C3AED',
+        'light-violet-container': '#F5F3FF',
+        'light-on-violet-container': '#5B21B6',
+        'light-teal': '#0D9488',
+        'light-teal-container': '#F0FDFA',
+        'light-on-teal-container': '#115E59',
+        'light-amber': '#D97706',
+        'light-amber-container': '#FFFBEB',
+        'light-on-amber-container': '#92400E',
+        'light-blue': '#2563EB',
+        'light-blue-container': '#EFF6FF',
+        'light-on-blue-container': '#1E40AF',
+        'light-background': '#F6F7FB',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8ECF4',
+        'light-surface-container-high': '#DCE2EE',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-status-active-bg': '#ECFDF5',
+        'light-status-active-text': '#065F46',
+        'light-status-paused-bg': '#F1F5F9',
+        'light-status-paused-text': '#475569',
+        'light-status-pending-bg': '#FFFBEB',
+        'light-status-pending-text': '#92400E',
+        'light-status-error-bg': '#FEF2F2',
+        'light-status-error-text': '#991B1B',
+        'light-status-info-bg': '#EEF2FF',
+        'light-status-info-text': '#3730A3',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#0F172A',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-violet': '#A78BFA',
+        'dark-violet-container': '#2E1065',
+        'dark-on-violet-container': '#EDE9FE',
+        'dark-teal': '#2DD4BF',
+        'dark-teal-container': '#134E4A',
+        'dark-on-teal-container': '#CCFBF1',
+        'dark-amber': '#FBBF24',
+        'dark-amber-container': '#451A03',
+        'dark-on-amber-container': '#FEF3C7',
+        'dark-blue': '#60A5FA',
+        'dark-blue-container': '#1E3A8A',
+        'dark-on-blue-container': '#DBEAFE',
+        'dark-background': '#0B0F19',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#121826',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0F1420',
+        'dark-surface-container': '#1A2234',
+        'dark-surface-container-high': '#252F47',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-status-active-bg': '#064E3B',
+        'dark-status-active-text': '#6EE7B7',
+        'dark-status-paused-bg': '#1E293B',
+        'dark-status-paused-text': '#CBD5E1',
+        'dark-status-pending-bg': '#451A03',
+        'dark-status-pending-text': '#FCD34D',
+        'dark-status-error-bg': '#450A0A',
+        'dark-status-error-text': '#FCA5A5',
+        'dark-status-info-bg': '#312E81',
+        'dark-status-info-text': '#C7D2FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'gutter-2xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'kpi': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['32px', { lineHeight: '38px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Publisher Portal Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-2xl h-14 flex items-center justify-between gap-gutter-xl">
+        <div class="flex items-center gap-section">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-md">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hub</span>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Brand</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Partner</span>
+          </a>
+
+          <nav aria-label="Publisher navigation" class="flex items-center gap-gutter-xs">
+            <a href="#dashboard" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="#offers" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Offers</span>
+            </a>
+            <a href="#reports" class="px-gutter-md py-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Reports</span>
+            </a>
+            <a href="#payments" aria-current="page" class="px-gutter-md py-gutter-xs rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Payments</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Dec 3 – Dec 9, 2026</span>
+          </div>
+
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm ps-gutter-sm border-s border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">MM</span>
+            </span>
+            <div class="hidden sm:flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Meridian Media</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PUB-204</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-2xl py-gutter-2xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header + Request Payout -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">Payments</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+            Review your available balance, manage your payout method, and track past settlements.
+          </p>
+        </div>
+
+        <button id="request-payout-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-md">Request payout</span>
+        </button>
+      </section>
+
+      <!-- Payout Request Confirmation Banner -->
+      <div id="payout-request-banner" class="hidden items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md rounded bg-light-status-active-bg dark:bg-dark-status-active-bg border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md text-light-status-active-text dark:text-dark-status-active-text" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-status-active-text dark:text-dark-status-active-text">Payout request submitted for $4,820.00 via ACH Direct Deposit (••••8824).</span>
+        </div>
+        <button id="dismiss-payout-banner" type="button" aria-label="Dismiss notification" class="text-light-status-active-text dark:text-dark-status-active-text hover:opacity-80">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Balance Cards -->
+      <section aria-label="Balance summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Available balance</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Ready</span>
+          </div>
+          <p id="available-balance-val" data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$4,820.00</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Min. payout threshold: $100.00</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Pending review</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">In hold</span>
+          </div>
+          <p data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,140.00</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">52 conversions in 7-day hold</span>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total paid</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-info-bg dark:bg-dark-status-info-bg text-light-status-info-text dark:text-dark-status-info-text font-label text-label-sm">Net-7 ACH</span>
+          </div>
+          <p data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums">$84,290.00</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Next auto-payout: Dec 15, 2026</span>
+        </article>
+      </section>
+
+      <!-- Payout Method Form + Payout History Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-xl items-start">
+
+        <!-- Payout Method Form -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-1 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Payout method</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Used for scheduled Net-7 settlements and manual requests.</p>
+          </div>
+
+          <form id="payout-method-form" onsubmit="return false;" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pm-type" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Method</label>
+              <select id="pm-type" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+                <option value="ACH Direct Deposit" selected>ACH Direct Deposit (US)</option>
+                <option value="Wire Transfer">Wire Transfer</option>
+                <option value="PayPal">PayPal</option>
+                <option value="USDT (TRC-20)">USDT (TRC-20)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pm-holder" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Account holder</label>
+              <input id="pm-holder" type="text" value="Meridian Media LLC" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0">
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="pm-routing" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Routing</label>
+                <input id="pm-routing" type="text" value="021000021" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0 tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="pm-account" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Account</label>
+                <input id="pm-account" type="text" value="••••••8824" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-xs text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0 tabular-nums">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="pm-threshold" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Minimum auto-payout (USD)</label>
+              <input id="pm-threshold" type="number" min="50" step="50" value="100" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-0 tabular-nums">
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+              <span id="pm-saved-msg" class="hidden font-body text-body-sm text-light-status-active-text dark:text-dark-status-active-text">Payout method saved.</span>
+              <button id="save-pm-btn" type="button" class="ms-auto px-gutter-lg py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+                Save payout method
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Payout History Table -->
+        <section data-component-id="table-standard" data-component-type="table" data-component-variant="compact" class="lg:col-span-2 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded overflow-hidden">
+          <header class="px-gutter-xl py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Payout history</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">5 settlements</span>
+          </header>
+
+          <div class="w-full overflow-x-auto">
+            <table class="w-full border-collapse text-start">
+              <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Date</th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Reference</th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm text-start font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Method</th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Amount</th>
+                  <th scope="col" class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                </tr>
+              </thead>
+              <tbody id="payout-history-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 1, 2026</td>
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PAY-9482</td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">ACH · ••••8824</td>
+                  <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$6,420.00</td>
+                  <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Paid</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Nov 24, 2026</td>
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PAY-9310</td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">ACH · ••••8824</td>
+                  <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$5,890.50</td>
+                  <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Paid</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Nov 17, 2026</td>
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PAY-9194</td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">ACH · ••••8824</td>
+                  <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$7,140.00</td>
+                  <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Paid</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Nov 10, 2026</td>
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PAY-9048</td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">ACH · ••••8824</td>
+                  <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$4,960.00</td>
+                  <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Paid</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                  <td class="px-gutter-lg py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Nov 3, 2026</td>
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PAY-8912</td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">ACH · ••••8824</td>
+                  <td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$5,210.00</td>
+                  <td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end">
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-active-bg dark:bg-dark-status-active-bg text-light-status-active-text dark:text-dark-status-active-text font-label text-label-sm">Paid</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      try {
+        if (localStorage.getItem('brand-theme') === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+      themeToggle.addEventListener('click', function () {
+        const nextDark = !htmlEl.classList.contains('dark');
+        htmlEl.classList.toggle('dark', nextDark);
+        themeIcon.textContent = nextDark ? 'light_mode' : 'dark_mode';
+        try { localStorage.setItem('brand-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      const reqBtn = document.getElementById('request-payout-btn');
+      const banner = document.getElementById('payout-request-banner');
+      const dismissBanner = document.getElementById('dismiss-payout-banner');
+      const tbody = document.getElementById('payout-history-tbody');
+      const availVal = document.getElementById('available-balance-val');
+
+      dismissBanner.addEventListener('click', function () {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      });
+
+      reqBtn.addEventListener('click', function () {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        reqBtn.disabled = true;
+        reqBtn.classList.add('opacity-70');
+        availVal.textContent = '$0.00';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low';
+        tr.innerHTML = '<td class="px-gutter-lg py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">Dec 10, 2026</td>' +
+          '<td class="px-gutter-sm py-gutter-sm font-mono text-mono-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">PAY-9614</td>' +
+          '<td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">ACH · ••••8824</td>' +
+          '<td class="px-gutter-sm py-gutter-sm text-end font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$4,820.00</td>' +
+          '<td class="ps-gutter-sm pe-gutter-lg py-gutter-sm text-end"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-status-pending-bg dark:bg-dark-status-pending-bg text-light-status-pending-text dark:text-dark-status-pending-text font-label text-label-sm">Processing</span></td>';
+        tbody.insertBefore(tr, tbody.firstChild);
+      });
+
+      const savePmBtn = document.getElementById('save-pm-btn');
+      const savedMsg = document.getElementById('pm-saved-msg');
+      savePmBtn.addEventListener('click', function () {
+        savedMsg.classList.remove('hidden');
+        setTimeout(function () { savedMsg.classList.add('hidden'); }, 2500);
+      });
+    })();
+  </script>
+
+
+</body></html>
