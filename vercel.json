@@ -26,10 +26,6 @@
       "framework": "fastify",
       "entrypoint": "src/index.ts",
       "buildCommand": "npm --prefix ../../packages/shared run build && npm --prefix ../../packages/fraud run build && npm run build"
-    },
-    "worker": {
-      "root": "services/worker",
-      "runtime": "container"
     }
   },
   "rewrites": [

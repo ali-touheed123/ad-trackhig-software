@@ -23,6 +23,7 @@ import { reportRoutes } from './routes/reports.js';
 import { settingsRoutes } from './routes/settings.js';
 import { trafficRoutes } from './routes/traffic.js';
 import { webhooksAndKeysRoutes } from './routes/webhooksAndKeys.js';
+import { workerTickRoutes } from './routes/workerTick.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -66,6 +67,7 @@ export async function buildApp() {
       await v1.register(settingsRoutes);
       await v1.register(webhooksAndKeysRoutes);
       await v1.register(platformRoutes);
+      await v1.register(workerTickRoutes);
 
       v1.get(
         '/admin/health',
