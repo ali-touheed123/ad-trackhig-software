@@ -4,14 +4,14 @@
     "web": {
       "root": "apps/web",
       "framework": "vite",
-      "buildCommand": "npm --prefix ../.. run build --workspace=packages/shared && npm run build",
+      "buildCommand": "npm --prefix ../../packages/shared run build && npm run build",
       "outputDirectory": "dist"
     },
     "api": {
       "root": "services/api",
       "framework": "fastify",
       "entrypoint": "src/index.ts",
-      "buildCommand": "npm --prefix ../.. run build --workspace=packages/shared && npm run build",
+      "buildCommand": "npm --prefix ../../packages/shared run build && npm run build",
       "bindings": [
         {
           "type": "service",
@@ -25,7 +25,7 @@
       "root": "services/tracker",
       "framework": "fastify",
       "entrypoint": "src/index.ts",
-      "buildCommand": "npm --prefix ../.. run build --workspace=packages/shared && npm --prefix ../.. run build --workspace=packages/fraud && npm run build"
+      "buildCommand": "npm --prefix ../../packages/shared run build && npm --prefix ../../packages/fraud run build && npm run build"
     },
     "worker": {
       "root": "services/worker",
