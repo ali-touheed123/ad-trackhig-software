@@ -1,0 +1,11 @@
+{
+  "name": "brand-analytics-cron",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "vars": {
+    "API_URL": "https://ad-trackhig-software.vercel.app"
+  }
+}

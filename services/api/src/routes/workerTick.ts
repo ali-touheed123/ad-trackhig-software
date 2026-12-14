@@ -69,10 +69,13 @@ export async function workerTickRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
-    const [clicksDrained, convsDrained] = await Promise.all([
-      drainStream('events:click', 'click_events').catch(() => 0),
-      drainStream('events:conversion', 'conversion_events').catch(() => 0),
-    ]);
+    const hasClickHouse = Boolean(process.env.CLICKHOUSE_URL || process.env.NODE_ENV !== 'production');
+    const [clicksDrained, convsDrained] = hasClickHouse
+      ? await Promise.all([
+          drainStream('events:click', 'click_events').catch(() => 0),
+          drainStream('events:conversion', 'conversion_events').catch(() => 0),
+        ])
+      : [0, 0];
 
     // Auto-approve conversions past hold window
     const approvedRes = await pgPool

@@ -118,8 +118,13 @@ export async function trafficRoutes(app: FastifyInstance) {
         LIMIT {limit:UInt32}
       `;
 
-      const res = await clickhouse.query({ query: sql, query_params: params, format: 'JSONEachRow' });
-      const rows = await res.json<Record<string, unknown>>();
+      let rows: Record<string, unknown>[] = [];
+      try {
+        const res = await clickhouse.query({ query: sql, query_params: params, format: 'JSONEachRow' });
+        rows = await res.json<Record<string, unknown>>();
+      } catch {
+        // ClickHouse optional in free-tier mode
+      }
       const hasMore = rows.length > pageSize;
       const items = hasMore ? rows.slice(0, pageSize) : rows;
       const nextCursor = hasMore ? String(items[items.length - 1]?.at ?? '') : null;

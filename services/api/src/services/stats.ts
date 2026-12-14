@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { clickhouse, redis } from '../lib/clients.js';
+import { clickhouse, pgPool, redis } from '../lib/clients.js';
+import { env } from '../lib/env.js';
 
 export const ALLOWED_DIMENSIONS = [
   'date',
@@ -245,8 +246,40 @@ async function runSinglePeriod(input: StatsQueryInput): Promise<{
     LIMIT {limit:UInt32} OFFSET {offset:UInt32}
   `;
 
-  const res = await clickhouse.query({ query: sql, query_params: params, format: 'JSONEachRow' });
-  const rawRows = await res.json<Record<string, unknown>>();
+  let rawRows: Record<string, unknown>[] = [];
+  if (process.env.CLICKHOUSE_URL || env.nodeEnv !== 'production') {
+    try {
+      const res = await clickhouse.query({ query: sql, query_params: params, format: 'JSONEachRow' });
+      rawRows = await res.json<Record<string, unknown>>();
+    } catch {
+      // Fall back to Postgres conversions summary when ClickHouse is unavailable
+      const pgRes = await pgPool
+        .query(
+          `select count(*)::int as conversions,
+                  coalesce(sum(revenue_minor), 0)::bigint as revenue_minor,
+                  coalesce(sum(payout_minor), 0)::bigint as payout_minor
+           from public.conversions
+           where account_id = $1
+             and status in ('pending', 'approved')
+             and at >= $2::timestamptz
+             and at <= $3::timestamptz`,
+          [input.accountId, `${input.from}T00:00:00Z`, `${input.to}T23:59:59Z`],
+        )
+        .catch(() => ({ rows: [] }));
+      if (pgRes.rows[0] && input.groupBy.length === 0) {
+        rawRows = [
+          {
+            clicks: 0,
+            unique_clicks: 0,
+            blocked_clicks: 0,
+            conversions: pgRes.rows[0].conversions,
+            revenue_minor: pgRes.rows[0].revenue_minor,
+            payout_minor: pgRes.rows[0].payout_minor,
+          },
+        ];
+      }
+    }
+  }
 
   const rows: StatsRow[] = rawRows.map((r) => {
     const dimensions: Record<string, string> = {};
