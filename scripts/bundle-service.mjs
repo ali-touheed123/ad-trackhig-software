@@ -2,10 +2,11 @@ import path from 'node:path';
 import { build } from 'esbuild';
 
 const serviceDir = path.resolve(process.argv[2] ?? '.');
+const outFile = process.env.VERCEL ? 'index.mjs' : 'bundle.mjs';
 
 await build({
   entryPoints: [path.join(serviceDir, 'src/index.ts')],
-  outfile: path.join(serviceDir, 'bundle.mjs'),
+  outfile: path.join(serviceDir, outFile),
   bundle: true,
   platform: 'node',
   target: 'node22',
