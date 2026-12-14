@@ -9,7 +9,6 @@
     },
     "api": {
       "root": "services/api",
-      "framework": "fastify",
       "entrypoint": "index.mjs",
       "buildCommand": "npm --prefix ../../packages/shared run build && npm run build",
       "bindings": [
@@ -23,7 +22,6 @@
     },
     "tracker": {
       "root": "services/tracker",
-      "framework": "fastify",
       "entrypoint": "index.mjs",
       "buildCommand": "npm --prefix ../../packages/shared run build && npm --prefix ../../packages/fraud run build && npm run build"
     }
