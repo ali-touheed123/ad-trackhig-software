@@ -48,6 +48,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --color-primary: #818cf8;
   --color-on-primary: #0f172a;
   --color-primary-container: #312e81;
@@ -93,11 +94,39 @@
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+  }
+
   body {
-    @apply bg-background text-on-background font-sans antialiased;
+    @apply bg-background text-on-background font-sans antialiased selection:bg-primary-container selection:text-primary-on-container;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
+  select,
+  textarea {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    border-color: var(--color-outline-variant);
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
 }

@@ -1,20 +1,13 @@
-import 'dotenv/config';
-import Fastify from 'fastify';
+import { buildTrackerApp } from './app.js';
+import { env } from './lib/env.js';
 
-const tracker = Fastify({ logger: true });
+const app = await buildTrackerApp();
 
-tracker.get('/healthz', async () => {
-  return { ok: true, service: 'tracker', timestamp: new Date().toISOString() };
-});
-
-const port = Number(process.env.TRACKER_PORT ?? 4100);
-const host = process.env.TRACKER_HOST ?? '0.0.0.0';
-
-if (process.env.NODE_ENV !== 'test') {
-  tracker.listen({ port, host }).catch((err) => {
-    tracker.log.error(err);
+if (env.nodeEnv !== 'test') {
+  app.listen({ port: env.port, host: env.host }).catch((err) => {
+    app.log.error(err);
     process.exit(1);
   });
 }
 
-export { tracker };
+export { app };

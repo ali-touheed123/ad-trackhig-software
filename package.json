@@ -17,7 +17,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate": "tsx scripts/migrate.ts",
-    "doctor": "tsx scripts/doctor.ts"
+    "doctor": "tsx scripts/doctor.ts",
+    "seed": "tsx scripts/seed.ts",
+    "seed:reset": "tsx scripts/seed.ts --reset",
+    "simulate": "tsx scripts/simulate.ts",
+    "backfill-stats": "tsx scripts/backfill-stats.ts",
+    "seed:events": "tsx scripts/seed-events.ts"
   },
   "devDependencies": {
     "@clickhouse/client": "^1.11.0",

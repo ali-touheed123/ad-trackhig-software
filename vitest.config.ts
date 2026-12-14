@@ -9,5 +9,8 @@ export default defineConfig({
       'scripts/**/*.test.ts',
     ],
     environment: 'node',
+    fileParallelism: false,
+    testTimeout: 20000,
+    hookTimeout: 30000,
   },
 });

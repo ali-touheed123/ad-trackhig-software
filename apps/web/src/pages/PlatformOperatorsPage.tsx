@@ -1,0 +1,259 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { apiRequest } from '../lib/api';
+import { Button, Card, StatusPill, useToast } from '../components/ui';
+
+interface OperatorSummary {
+  mrrMinor: number;
+  activeOperators: number;
+  trialOperators: number;
+  suspendedOperators: number;
+  overdueInvoicesCount: number;
+}
+
+interface OperatorRow {
+  id: string;
+  displayCode: string;
+  name: string;
+  status: string;
+  planName: string;
+  mrrMinor: number;
+  currency: string;
+  monthlyClicks: number;
+  monthlyClickQuota: number | null;
+  quotaPct: number;
+  quotaWarning: boolean;
+  nextInvoice: { display_code: string; status: string; due_at: string; amount_minor: number } | null;
+}
+
+interface PlanRow {
+  id: string;
+  name: string;
+  price_minor: number;
+}
+
+function formatMoney(minor: number, currency = 'USD') {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / 100);
+}
+
+export function PlatformOperatorsPage() {
+  const { showToast } = useToast();
+  const [summary, setSummary] = useState<OperatorSummary | null>(null);
+  const [operators, setOperators] = useState<OperatorRow[]>([]);
+  const [plans, setPlans] = useState<PlanRow[]>([]);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [q, setQ] = useState('');
+  const [showNew, setShowNew] = useState(false);
+
+  const [name, setName] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [ownerPassword, setOwnerPassword] = useState('');
+  const [planId, setPlanId] = useState('');
+
+  const load = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (statusFilter) params.set('status', statusFilter);
+      if (q) params.set('q', q);
+      const [opRes, planRes] = await Promise.all([
+        apiRequest<{ summary: OperatorSummary; data: OperatorRow[] }>(`/platform/operators?${params.toString()}`),
+        apiRequest<{ data: PlanRow[] }>('/platform/plans'),
+      ]);
+      setSummary(opRes.summary);
+      setOperators(opRes.data);
+      setPlans(planRes.data);
+      if (!planId && planRes.data[0]) setPlanId(planRes.data[0].id);
+    } catch (err) {
+      showToast({ message: err instanceof Error ? err.message : 'Failed to load operators', tone: 'error' });
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, [statusFilter]);
+
+  const handleCreate = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/platform/operators', {
+        method: 'POST',
+        body: JSON.stringify({ name, ownerName, ownerEmail, ownerPassword: ownerPassword || undefined, planId }),
+      });
+      setName('');
+      setOwnerName('');
+      setOwnerEmail('');
+      setOwnerPassword('');
+      setShowNew(false);
+      showToast({ message: 'Operator created and owner invited', tone: 'success' });
+      await load();
+    } catch (err) {
+      showToast({ message: err instanceof Error ? err.message : 'Failed to create operator', tone: 'error' });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-headline text-headline-lg text-surface-on-surface">Operators</h1>
+          <p className="text-body-sm text-surface-variant">
+            Manage tenant accounts, plan quotas, and monthly recurring revenue.
+          </p>
+        </div>
+        <Button onClick={() => setShowNew((v) => !v)}>{showNew ? 'Cancel' : 'New operator'}</Button>
+      </div>
+
+      {summary && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card>
+            <div className="text-label-sm text-surface-variant">MRR</div>
+            <div className="font-headline text-headline-lg mt-1">{formatMoney(summary.mrrMinor)}</div>
+          </Card>
+          <Card>
+            <div className="text-label-sm text-surface-variant">Active Operators</div>
+            <div className="font-headline text-headline-lg mt-1">{summary.activeOperators}</div>
+          </Card>
+          <Card>
+            <div className="text-label-sm text-surface-variant">Trials / Suspended</div>
+            <div className="font-headline text-headline-lg mt-1">
+              {summary.trialOperators} / {summary.suspendedOperators}
+            </div>
+          </Card>
+          <Card>
+            <div className="text-label-sm text-surface-variant">Overdue Invoices</div>
+            <div className="font-headline text-headline-lg mt-1">{summary.overdueInvoicesCount}</div>
+          </Card>
+        </div>
+      )}
+
+      {showNew && (
+        <Card>
+          <h2 className="font-headline text-headline-md mb-3">Provision New Operator</h2>
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input
+              type="text"
+              required
+              placeholder="Company / Workspace name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Owner full name"
+              value={ownerName}
+              onChange={(e) => setOwnerName(e.target.value)}
+              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+            />
+            <input
+              type="email"
+              required
+              placeholder="owner@operator.com"
+              value={ownerEmail}
+              onChange={(e) => setOwnerEmail(e.target.value)}
+              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+            />
+            <input
+              type="password"
+              placeholder="Initial password (optional)"
+              value={ownerPassword}
+              onChange={(e) => setOwnerPassword(e.target.value)}
+              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+            />
+            <select
+              value={planId}
+              onChange={(e) => setPlanId(e.target.value)}
+              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+            >
+              {plans.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({formatMoney(p.price_minor)}/mo)
+                </option>
+              ))}
+            </select>
+            <Button type="submit">Create operator</Button>
+          </form>
+        </Card>
+      )}
+
+      <Card>
+        <div className="flex flex-wrap gap-3 mb-4">
+          <input
+            type="text"
+            placeholder="Search name or code..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-1.5 text-body-sm"
+          />
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-1.5 text-body-sm"
+          >
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="trial">Trial</option>
+            <option value="suspended">Suspended</option>
+          </select>
+          <Button variant="secondary" size="sm" onClick={() => void load()}>
+            Apply
+          </Button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-start text-body-sm">
+            <thead>
+              <tr className="border-b border-outline-variant text-label-sm text-surface-variant">
+                <th className="py-2 text-start">Operator</th>
+                <th className="py-2 text-start">Plan</th>
+                <th className="py-2 text-start">Status</th>
+                <th className="py-2 text-start">MRR</th>
+                <th className="py-2 text-start">Monthly Usage</th>
+                <th className="py-2 text-start">Next Invoice</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant">
+              {operators.map((op) => (
+                <tr key={op.id}>
+                  <td className="py-3">
+                    <Link to={`/platform/operators/${op.id}`} className="font-medium text-primary hover:underline">
+                      {op.name}
+                    </Link>
+                    <div className="font-mono text-xs text-surface-variant">{op.displayCode}</div>
+                  </td>
+                  <td className="py-3">{op.planName}</td>
+                  <td className="py-3">
+                    <StatusPill
+                      status={op.status === 'suspended' ? 'error' : op.status === 'trial' ? 'pending' : 'active'}
+                      label={op.status}
+                    />
+                  </td>
+                  <td className="py-3 font-mono">{formatMoney(op.mrrMinor, op.currency)}</td>
+                  <td className="py-3 min-w-[180px]">
+                    <div className="flex justify-between text-xs mb-1">
+                      <span>{op.monthlyClicks.toLocaleString()}</span>
+                      <span>
+                        {op.monthlyClickQuota ? op.monthlyClickQuota.toLocaleString() : 'Unlimited'} ({op.quotaPct}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded bg-surface-container overflow-hidden">
+                      <div
+                        className={`h-full ${op.quotaWarning ? 'bg-amber-500' : 'bg-primary'}`}
+                        style={{ width: `${Math.min(100, op.quotaPct)}%` }}
+                      />
+                    </div>
+                  </td>
+                  <td className="py-3 text-xs">
+                    {op.nextInvoice ? `${op.nextInvoice.display_code} (${op.nextInvoice.status})` : '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}

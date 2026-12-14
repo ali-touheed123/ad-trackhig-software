@@ -10,8 +10,12 @@
   },
   "dependencies": {
     "@brand-analytics/shared": "*",
+    "@tanstack/react-table": "^8.21.3",
+    "lucide-react": "^1.89.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@types/react": "^19.0.10",

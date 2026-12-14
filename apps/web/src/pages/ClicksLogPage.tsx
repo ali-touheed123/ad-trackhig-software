@@ -1,0 +1,306 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { apiRequest, getStoredToken } from '../lib/api';
+import { useRange } from '../stores/useRange';
+import {
+  Badge,
+  Button,
+  CopyField,
+  DataTable,
+  Drawer,
+  EmptyState,
+  ErrorState,
+  SearchInput,
+  StatusPill,
+  Tabs,
+} from '../components/ui';
+
+interface ClickRow {
+  click_id: string;
+  offer_id: string;
+  publisher_id: string;
+  at: string;
+  ip: string;
+  country: string;
+  device: string;
+  os: string;
+  browser: string;
+  fraud_score: number;
+  fraud_reasons: string[];
+  status: 'valid' | 'blocked' | 'converted';
+  destination_host: string;
+}
+
+interface PublisherActivityRow {
+  id: string;
+  display_code: string;
+  name: string;
+  company: string;
+  status: string;
+  last_active_at: string | null;
+  online: boolean;
+}
+
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:4000/api/v1';
+
+export function ClicksLogPage() {
+  const range = useRange();
+  const [subTab, setSubTab] = useState<'clicks' | 'activity'>('clicks');
+  const [rows, setRows] = useState<ClickRow[]>([]);
+  const [activityRows, setActivityRows] = useState<PublisherActivityRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [streaming, setStreaming] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [selected, setSelected] = useState<ClickRow | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  const loadClicks = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({ pageSize: '50', from: range.from, to: range.to });
+      if (q) params.set('clickId', q);
+      if (statusFilter) params.set('status', statusFilter);
+      const res = await apiRequest<{ data: ClickRow[] }>(`/clicks?${params.toString()}`);
+      setRows(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load clicks');
+    } finally {
+      setLoading(false);
+    }
+  }, [q, statusFilter, range.from, range.to]);
+
+  const loadActivity = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ data: PublisherActivityRow[] }>('/traffic/publisher-activity');
+      setActivityRows(res.data);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (subTab === 'clicks') void loadClicks();
+    else void loadActivity();
+  }, [subTab, loadClicks, loadActivity]);
+
+  useEffect(() => {
+    if (!streaming || subTab !== 'clicks') return;
+    const token = getStoredToken();
+    let es: EventSource | null = null;
+    let pollTimer: number | null = null;
+
+    const startPollingFallback = () => {
+      if (pollTimer) return;
+      pollTimer = window.setInterval(() => {
+        if (!pausedRef.current) void loadClicks();
+      }, 5000);
+    };
+
+    try {
+      es = new EventSource(`${API_BASE}/clicks/stream?token=${encodeURIComponent(token ?? '')}`, {
+        withCredentials: true,
+      });
+      es.addEventListener('clicks', (ev) => {
+        if (pausedRef.current) return;
+        const parsed = JSON.parse((ev as MessageEvent).data) as { items?: ClickRow[] };
+        if (parsed.items?.length) {
+          setRows((prev) => [...parsed.items!, ...prev].slice(0, 200));
+        }
+      });
+      es.onerror = () => {
+        es?.close();
+        startPollingFallback();
+      };
+    } catch {
+      startPollingFallback();
+    }
+
+    return () => {
+      es?.close();
+      if (pollTimer) window.clearInterval(pollTimer);
+    };
+  }, [streaming, subTab, loadClicks]);
+
+  const clickCols: ColumnDef<ClickRow>[] = [
+    {
+      accessorKey: 'click_id',
+      header: 'Click ID',
+      cell: ({ row }) => (
+        <button
+          type="button"
+          onClick={() => setSelected(row.original)}
+          className="font-mono text-mono-xs text-primary hover:underline"
+        >
+          {row.original.click_id}
+        </button>
+      ),
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => (
+        <StatusPill
+          status={row.original.status === 'blocked' ? 'error' : row.original.status === 'converted' ? 'info' : 'active'}
+          label={row.original.status}
+        />
+      ),
+    },
+    { accessorKey: 'country', header: 'Geo' },
+    { accessorKey: 'device', header: 'Device' },
+    {
+      accessorKey: 'ip',
+      header: 'IP',
+      cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.ip}</span>,
+    },
+    {
+      accessorKey: 'fraud_score',
+      header: 'Fraud',
+      meta: { align: 'end' },
+      cell: ({ row }) => `${Math.round(row.original.fraud_score * 100)}`,
+    },
+    {
+      accessorKey: 'at',
+      header: 'Time',
+      cell: ({ row }) => new Date(row.original.at).toLocaleTimeString(),
+    },
+  ];
+
+  const activityCols: ColumnDef<PublisherActivityRow>[] = [
+    {
+      accessorKey: 'display_code',
+      header: 'Code',
+      cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.display_code}</span>,
+    },
+    { accessorKey: 'name', header: 'Publisher' },
+    { accessorKey: 'company', header: 'Company' },
+    {
+      accessorKey: 'online',
+      header: 'Presence',
+      cell: ({ row }) => (
+        <StatusPill
+          status={row.original.online ? 'active' : 'paused'}
+          label={row.original.online ? 'Online' : 'Offline'}
+        />
+      ),
+    },
+    {
+      accessorKey: 'last_active_at',
+      header: 'Last Active',
+      cell: ({ row }) =>
+        row.original.last_active_at
+          ? new Date(row.original.last_active_at).toLocaleString()
+          : 'Never',
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-gutter-lg">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <Tabs
+          value={subTab}
+          onChange={(v) => setSubTab(v as 'clicks' | 'activity')}
+          items={[
+            { id: 'clicks', label: 'Clicks log' },
+            { id: 'activity', label: 'Publisher activity' },
+          ]}
+        />
+
+        {subTab === 'clicks' && (
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <SearchInput value={q} onChange={setQ} placeholder="Filter by click ID…" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm"
+            >
+              <option value="">All statuses</option>
+              <option value="valid">Valid</option>
+              <option value="blocked">Blocked</option>
+              <option value="converted">Converted</option>
+            </select>
+            <Button
+              size="sm"
+              variant={streaming ? 'primary' : 'secondary'}
+              onClick={() => {
+                setStreaming((v) => !v);
+                setPaused(false);
+              }}
+            >
+              {streaming ? 'Live SSE ON' : 'Stream live'}
+            </Button>
+            {streaming && (
+              <Button size="sm" variant="secondary" onClick={() => setPaused((v) => !v)}>
+                {paused ? 'Resume' : 'Pause'}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {error ? (
+        <ErrorState description={error} onRetry={loadClicks} />
+      ) : subTab === 'clicks' ? (
+        <DataTable
+          data={rows}
+          columns={clickCols}
+          page={1}
+          pageSize={50}
+          total={rows.length}
+          onPageChange={() => undefined}
+          loading={loading}
+          emptyState={
+            <EmptyState
+              icon="ads_click"
+              title="No clicks recorded"
+              description="Send traffic to a tracking link or run `npm run simulate` to see clicks arrive."
+            />
+          }
+        />
+      ) : (
+        <DataTable
+          data={activityRows}
+          columns={activityCols}
+          page={1}
+          pageSize={50}
+          total={activityRows.length}
+          onPageChange={() => undefined}
+          loading={loading}
+        />
+      )}
+
+      <Drawer
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected?.click_id ?? ''}
+        subtitle={selected ? `${selected.country} · ${selected.device} · ${selected.os}` : ''}
+      >
+        {selected && (
+          <div className="flex flex-col gap-gutter-md">
+            <CopyField label="Click ID" value={selected.click_id} />
+            <div className="p-gutter-md rounded-md bg-surface-low border border-outline-variant text-body-sm flex flex-col gap-1">
+              <div>Destination host: {selected.destination_host || '—'}</div>
+              <div>Fraud score: {Math.round(selected.fraud_score * 100)} / 100</div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {selected.fraud_reasons?.length ? (
+                  selected.fraud_reasons.map((r) => (
+                    <Badge key={r} tone="amber">
+                      {r}
+                    </Badge>
+                  ))
+                ) : (
+                  <Badge tone="teal">No fraud flags</Badge>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </Drawer>
+    </div>
+  );
+}

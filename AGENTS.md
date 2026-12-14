@@ -37,3 +37,9 @@
 ## 6. Workflow & Safety
 - After every task: run `npm run typecheck` and `npm test`, update `/docs/STATUS.md` and `/docs/API.md`, and summarise what changed in ≤10 lines.
 - **Never** run destructive commands (`DROP`, `RESET`, `rm -rf`, `git push --force`) or touch any remote Supabase/ClickHouse project without explicit user approval.
+
+## 7. Browser Verification Protocol
+- Whenever building or modifying UI, routes, or interactive features, start or connect to the local dev server.
+- Use Playwright MCP tools (`browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_console_messages`, `browser_take_screenshot`) to click through every changed flow.
+- Restrict navigation strictly to `localhost` / `127.0.0.1` and cap exploratory loops at 15 actions.
+- Never mark a UI task complete until verifying zero uncaught console errors, zero failed network requests, and confirming the rendered layout.

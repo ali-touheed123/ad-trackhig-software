@@ -1,0 +1,83 @@
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - tracker
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--appendfsync', 'everysec']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DATABASE:-brand_analytics}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_backups:/var/lib/clickhouse/backups
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  api:
+    image: node:22-alpine
+    working_dir: /app
+    command: ['node', 'services/api/dist/index.js']
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    depends_on:
+      - redis
+      - clickhouse
+
+  tracker:
+    image: node:22-alpine
+    working_dir: /app
+    command: ['node', 'services/tracker/dist/index.js']
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+    env_file:
+      - .env.production
+    depends_on:
+      - redis
+      - clickhouse
+
+  worker:
+    image: node:22-alpine
+    working_dir: /app
+    command: ['node', 'services/worker/dist/index.js']
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    depends_on:
+      - redis
+      - clickhouse
+
+volumes:
+  caddy_data:
+  caddy_config:
+  redis_data:
+  clickhouse_data:
+  clickhouse_backups:
