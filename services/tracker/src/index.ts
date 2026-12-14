@@ -1,7 +1,7 @@
-import { buildTrackerApp } from './app.js';
+import { createTrackerApp } from './app.js';
 import { env } from './lib/env.js';
 
-const app = await buildTrackerApp();
+const app = createTrackerApp();
 
 if (env.nodeEnv !== 'test' && !process.env.VERCEL) {
   app.listen({ port: env.port, host: env.host }).catch((err) => {

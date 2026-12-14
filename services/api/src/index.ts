@@ -1,7 +1,7 @@
-import { buildApp } from './app.js';
+import { createApp } from './app.js';
 import { env } from './lib/env.js';
 
-const app = await buildApp();
+const app = createApp();
 
 if (env.nodeEnv !== 'test' && !process.env.VERCEL) {
   app.listen({ port: env.apiPort, host: env.apiHost }).catch((err) => {

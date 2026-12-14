@@ -25,7 +25,7 @@ import { trafficRoutes } from './routes/traffic.js';
 import { webhooksAndKeysRoutes } from './routes/webhooksAndKeys.js';
 import { workerTickRoutes } from './routes/workerTick.js';
 
-export async function buildApp() {
+export function createApp() {
   const app = Fastify({
     logger: env.nodeEnv !== 'test',
     trustProxy: true,
@@ -33,13 +33,13 @@ export async function buildApp() {
     requestIdHeader: 'x-request-id',
   });
 
-  await app.register(helmet, { contentSecurityPolicy: false });
-  await app.register(cors, {
+  app.register(helmet, { contentSecurityPolicy: false });
+  app.register(cors, {
     origin: env.corsOrigin,
     credentials: true,
   });
-  await app.register(cookie);
-  await app.register(rateLimit, {
+  app.register(cookie);
+  app.register(rateLimit, {
     max: 120,
     timeWindow: '1 minute',
   });
@@ -48,7 +48,7 @@ export async function buildApp() {
     return { ok: true, service: 'api', timestamp: new Date().toISOString() };
   });
 
-  await app.register(
+  app.register(
     async (v1) => {
       await v1.register(authRoutes);
       await v1.register(publicRoutes);
@@ -121,4 +121,8 @@ export async function buildApp() {
   );
 
   return app;
+}
+
+export async function buildApp() {
+  return createApp();
 }

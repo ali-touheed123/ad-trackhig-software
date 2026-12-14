@@ -7,16 +7,16 @@ import { env } from './lib/env.js';
 import { clickRoutes } from './routes/click.js';
 import { postbackRoutes } from './routes/postback.js';
 
-export async function buildTrackerApp() {
+export function createTrackerApp() {
   const app = Fastify({
     logger: env.nodeEnv !== 'test',
     trustProxy: true,
     bodyLimit: 65_536,
     requestIdHeader: 'x-request-id',
   });
-  await app.register(helmet, { contentSecurityPolicy: false });
-  await app.register(cors, { origin: true });
-  await app.register(rateLimit, {
+  app.register(helmet, { contentSecurityPolicy: false });
+  app.register(cors, { origin: true });
+  app.register(rateLimit, {
     max: 600,
     timeWindow: '1 minute',
   });
@@ -39,7 +39,11 @@ export async function buildTrackerApp() {
     };
   });
 
-  await app.register(clickRoutes);
-  await app.register(postbackRoutes);
+  app.register(clickRoutes);
+  app.register(postbackRoutes);
   return app;
+}
+
+export async function buildTrackerApp() {
+  return createTrackerApp();
 }
