@@ -71,11 +71,16 @@ export async function buildApp() {
         '/admin/health',
         { preHandler: [requireAuth, requireRole(['owner'])] },
         async (req) => {
-          const [pgOk, chOk, redisOk, clickLag, convLag, clickDlq, convDlq, runsRes] =
+          const [pgOk, chOk, redisOk, trackerOk, clickLag, convLag, clickDlq, convDlq, runsRes] =
             await Promise.all([
               pgPool.query('select 1').then(() => true).catch(() => false),
               clickhouse.ping().then((r) => r.success).catch(() => false),
               redis.ping().then((r) => r === 'PONG').catch(() => false),
+              process.env.TRACKER_URL
+                ? fetch(new URL('/healthz', process.env.TRACKER_URL), { signal: AbortSignal.timeout(2000) })
+                    .then((r) => r.ok)
+                    .catch(() => false)
+                : Promise.resolve(null),
               redis.xlen('events:click').catch(() => 0),
               redis.xlen('events:conversion').catch(() => 0),
               redis.xlen('events:click:dlq').catch(() => 0),
@@ -91,7 +96,7 @@ export async function buildApp() {
             ]);
           return {
             ok: pgOk && chOk && redisOk,
-            services: { postgres: pgOk, clickhouse: chOk, redis: redisOk },
+            services: { postgres: pgOk, clickhouse: chOk, redis: redisOk, tracker: trackerOk },
             queues: {
               eventsClick: clickLag,
               eventsConversion: convLag,

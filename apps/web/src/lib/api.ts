@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:4000/api/v1';
+const API_BASE = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export const TOKEN_KEY = 'ba_access_token';
 export const SESSION_ID_KEY = 'ba_session_id';

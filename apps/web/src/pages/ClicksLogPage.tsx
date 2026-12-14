@@ -41,7 +41,7 @@ interface PublisherActivityRow {
   online: boolean;
 }
 
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:4000/api/v1';
+const API_BASE = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export function ClicksLogPage() {
   const range = useRange();

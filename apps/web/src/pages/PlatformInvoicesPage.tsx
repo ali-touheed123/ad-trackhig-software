@@ -70,8 +70,8 @@ export function PlatformInvoicesPage() {
 
   const handleExportCsv = () => {
     const token = getStoredToken();
-    const base = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
-    fetch(`${base}/api/v1/platform/invoices/export`, {
+    const apiBase = import.meta.env.VITE_API_URL ?? '/api/v1';
+    fetch(`${apiBase}/platform/invoices/export`, {
       headers: { authorization: `Bearer ${token}` },
     })
       .then((r) => r.blob())

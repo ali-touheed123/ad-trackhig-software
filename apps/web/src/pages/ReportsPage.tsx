@@ -97,7 +97,7 @@ export function ReportsPage() {
   };
 
   const handleExport = async (format: 'csv' | 'xlsx' | 'pdf') => {
-    const apiBase = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:4000/api/v1';
+    const apiBase = import.meta.env.VITE_API_URL ?? '/api/v1';
     const token = getStoredToken();
     const res = await fetch(`${apiBase}/reports/export`, {
       method: 'POST',
