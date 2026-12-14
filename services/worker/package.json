@@ -9,10 +9,13 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@brand-analytics/shared": "*",
     "@clickhouse/client": "^1.26.0",
     "dotenv": "^16.4.7",
     "ioredis": "^5.11.1",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.11",
+    "typescript": "^5.8.2"
   }
 }
