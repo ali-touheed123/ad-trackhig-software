@@ -46,3 +46,8 @@ Recommended deployment target: **Managed VM / Docker Compose (`docker-compose.pr
 ## 6. Backup/Restore Drill & Launch Checklist
 - Quarterly drill: restore latest Supabase PITR snapshot + ClickHouse backup to staging, run `npm run doctor` and `npm test`.
 - Pre-launch: `NODE_ENV=production` secret check passes, Caddy `on_demand_tls` verified with a test domain, tracker `/healthz` green on both replicas, and `npm test` (`15/15` suites) passing.
+
+## Vercel Services + Upstash + Supabase Cloud Notes (2026-12-15 Audit)
+- `apps/web/vercel.json` is required for Vite SPA fallback (`/(.*) -> /index.html`).
+- `services/api` and `services/tracker` use `ioredis` with `REDIS_URL` (`rediss://...` for Upstash TLS), not `UPSTASH_REDIS_REST_URL`.
+- `CRON_SECRET` or `INTERNAL_API_SECRET` must be set in Vercel for `/api/v1/internal/worker-tick` (fails closed with `503` in production if missing).

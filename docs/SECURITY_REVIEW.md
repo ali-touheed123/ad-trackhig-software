@@ -17,3 +17,8 @@ Audited all routes in `services/api/src/routes/*.ts` and `services/tracker/src/r
 4. **[HIGH] SSRF Hardening (Webhooks & Postbacks):** Added DNS resolution checks (`assertSafeWebhookUrl` with `dns.lookup`) and `redirect: 'error'` on `fetch()` in `services/api/src/lib/security.ts` and `webhooksAndKeys.ts`; added `redirect: 'error'` and CGNAT `100.64.0.0/10` blocking in `services/tracker/src/lib/postbackForward.ts`.
 5. **[HIGH] Internal Caddy Endpoint Guard:** Restricted `/api/v1/internal/caddy-allow` in `services/api/src/routes/domains.ts` to internal/loopback IPs or `X-Internal-Secret`.
 6. **[HIGH] Security Headers, Rate Limits & Proxy Trust:** Registered `@fastify/helmet` and explicit `bodyLimit` on both `services/api` (`trustProxy: true`, `1 MiB`) and `services/tracker` (`64 KiB`, `@fastify/rate-limit` 600/min).
+
+## Live Production Audit Findings (2026-12-15)
+- **P0 Fixed Locally (`services/api/src/routes/workerTick.ts`):** `/api/v1/internal/worker-tick` now fails closed (`503`) in production if `CRON_SECRET` and `INTERNAL_API_SECRET` are unset.
+- **P1 Open (Supabase Advisors on `hizukhmlazdfqfjkoupo`):** 5 functions with mutable `search_path`, `custom_access_token_hook` & `rls_auto_enable` executable by `anon`/`authenticated`, and Leaked Password Protection disabled in Supabase Auth.
+- **P2 Open:** `/internal/caddy-allow` IP check under `trustProxy: true`; `CORS_ORIGIN` dev fallback; `sessionStorage` token storage.

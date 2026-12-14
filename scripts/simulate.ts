@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { createClient as createClickHouseClient } from '@clickhouse/client';
 import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import { buildTrackerApp } from '../services/tracker/src/app.js';

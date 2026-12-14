@@ -48,6 +48,12 @@
       }
     },
     {
+      "source": "/healthz",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "web"

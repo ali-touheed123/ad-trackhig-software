@@ -12,6 +12,11 @@ export const redis = new Redis(env.redisUrl, {
   maxRetriesPerRequest: 2,
   lazyConnect: true,
 });
+redis.on('error', (err) => {
+  if (env.nodeEnv !== 'test') {
+    console.error('[api:redis] connection error:', err.message);
+  }
+});
 
 export const clickhouse = createClickHouseClient({
   url: env.clickhouseUrl,

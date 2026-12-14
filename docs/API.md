@@ -1,6 +1,6 @@
 # Brand Analytics — REST API Reference (`/api/v1`)
 
-> Updated as endpoints are implemented. All `/api/v1` endpoints require authenticated session or Bearer API key unless marked `public`.
+> Updated as endpoints are implemented. All `/api/v1` endpoints require authenticated session or Bearer API key unless marked `public`. `/api/v1/internal/worker-tick` requires `CRON_SECRET` or `INTERNAL_API_SECRET` in production (`503` if unconfigured, `401` if invalid).
 
 | Method | Path | Role(s) | Request | Response |
 |---|---|---|---|---|

@@ -59,7 +59,13 @@ export async function workerTickRoutes(app: FastifyInstance): Promise<void> {
     const authHeader = String(req.headers.authorization ?? '');
     const headerSecret = String(req.headers['x-internal-secret'] ?? '');
 
-    if (secret) {
+    if (!secret) {
+      if (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)) {
+        return reply.code(503).send({
+          error: { code: 'MISCONFIGURED', message: 'CRON_SECRET or INTERNAL_API_SECRET must be configured' },
+        });
+      }
+    } else {
       const ok =
         headerSecret === secret ||
         q.secret === secret ||

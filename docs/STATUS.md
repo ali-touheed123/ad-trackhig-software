@@ -58,4 +58,9 @@
 - **IP Intel:** Uses `CidrIpIntel` locally; switches to `HttpIpIntel` when `IP_INTEL_API_URL` is configured.
 - **SSL Issuance:** Delegated to Caddy `on_demand_tls` via `/api/v1/internal/caddy-allow` in production.
 - **Stripe Billing:** `StripeBillingAdapterStub` interface defined; manual/bank transfer payments active.
+
+## Production Readiness Audit (2026-12-15)
+- **Verdict:** **NOT PRODUCTION READY** (see [PRODUCTION_AUDIT_REPORT.md](file:///d:/stitch_performance_marketing_tracking_platform/docs/PRODUCTION_AUDIT_REPORT.md)).
+- **Live Status:** `/` returns `200`; `/login` and `/healthz` return `404`; `/api/v1/*`, `/go-go`, `/postback` return `500 FUNCTION_INVOCATION_FAILED`. Supabase Cloud DB (`hizukhmlazdfqfjkoupo`) has 37 RLS-enabled tables.
+- **Local Category A Fixes Applied (un-deployed):** `apps/web/vercel.json` SPA rewrite, `ioredis` `.on('error')` + `lazyConnect` guards, fail-closed `workerTick.ts` secret check, ESLint unused-var fixes.
 - **Telegram Alerts:** Calls Telegram Bot API when encrypted bot token & chat ID are configured in `integration_settings`.

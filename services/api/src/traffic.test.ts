@@ -5,7 +5,7 @@ import { pgPool } from './lib/clients.js';
 
 let app: FastifyInstance;
 let managerToken: string;
-let financeToken: string;
+let _financeToken: string;
 let publisherToken: string;
 let accountId: string;
 let offerId: string;
@@ -34,7 +34,7 @@ beforeAll(async () => {
   ]);
 
   managerToken = mgr.json().accessToken;
-  financeToken = fin.json().accessToken;
+  _financeToken = fin.json().accessToken;
   publisherToken = pub.json().accessToken;
   accountId = mgr.json().user.accountId;
 
