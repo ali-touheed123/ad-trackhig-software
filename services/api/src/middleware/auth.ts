@@ -1,11 +1,12 @@
+import crypto from 'node:crypto';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { JWTPayload } from 'jose';
-import { loadJose } from '../lib/jose.js';
 import { hasPermission, type Permission, type Role } from '@brand-analytics/shared';
 import { pgPool, redis } from '../lib/clients.js';
 import { env } from '../lib/env.js';
 import { ipMatchesCidr, sha256Hex } from '../lib/security.js';
 import { supabaseAdmin } from '../lib/supabase.js';
+
+type JWTPayload = Record<string, unknown> & { sub?: string; exp?: number; email?: string; role?: string; aal?: string; account_id?: string; user_role?: string; impersonated_by?: string };
 
 export interface AuthContext {
   userId: string;
@@ -30,20 +31,64 @@ declare module 'fastify' {
   }
 }
 
-const jwtSecretKey = new TextEncoder().encode(env.supabaseJwtSecret);
-let jwksCache: ReturnType<typeof import('jose')['createRemoteJWKSet']> | null = null;
+type JwkKey = crypto.webcrypto.JsonWebKey & { kid?: string; alg?: string };
+const jwtSecretKey = env.supabaseJwtSecret;
+let jwksCache: { fetchedAt: number; keys: JwkKey[] } | null = null;
+
+function base64UrlDecode(str: string): Buffer {
+  const pad = '='.repeat((4 - (str.length % 4)) % 4);
+  return Buffer.from(str.replace(/-/g, '+').replace(/_/g, '/') + pad, 'base64');
+}
+
+async function getJwksKeys(): Promise<JwkKey[]> {
+  if (jwksCache && Date.now() - jwksCache.fetchedAt < 300_000) {
+    return jwksCache.keys;
+  }
+  const res = await fetch(`${env.supabaseUrl}/auth/v1/.well-known/jwks.json`, {
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`JWKS fetch failed: ${res.status}`);
+  const body = (await res.json()) as { keys?: JwkKey[] };
+  const keys = Array.isArray(body.keys) ? body.keys : [];
+  jwksCache = { fetchedAt: Date.now(), keys };
+  return keys;
+}
 
 async function verifySupabaseJwt(token: string): Promise<JWTPayload> {
-  const { createRemoteJWKSet, decodeProtectedHeader, jwtVerify } = await loadJose();
-  if (!jwksCache) {
-    jwksCache = createRemoteJWKSet(new URL(`${env.supabaseUrl}/auth/v1/.well-known/jwks.json`));
-  }
-  const header = decodeProtectedHeader(token);
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('Malformed JWT');
+  const [headerB64, payloadB64, sigB64] = parts as [string, string, string];
+  const header = JSON.parse(base64UrlDecode(headerB64).toString('utf8')) as { alg?: string; kid?: string };
+  const payload = JSON.parse(base64UrlDecode(payloadB64).toString('utf8')) as JWTPayload;
+  const signingInput = Buffer.from(`${headerB64}.${payloadB64}`, 'utf8');
+  const signature = base64UrlDecode(sigB64);
+
   if (header.alg === 'HS256') {
-    const { payload } = await jwtVerify(token, jwtSecretKey);
-    return payload;
+    const expected = crypto.createHmac('sha256', jwtSecretKey).update(signingInput).digest();
+    if (expected.length !== signature.length || !crypto.timingSafeEqual(expected, signature)) {
+      throw new Error('Invalid HS256 signature');
+    }
+  } else if (header.alg === 'ES256') {
+    const keys = await getJwksKeys();
+    const jwk = keys.find((k) => !header.kid || k.kid === header.kid);
+    if (!jwk) throw new Error('Matching JWK not found');
+    const pubKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+    const ok = crypto.verify('sha256', signingInput, { key: pubKey, dsaEncoding: 'ieee-p1363' }, signature);
+    if (!ok) throw new Error('Invalid ES256 signature');
+  } else {
+    // Fallback to Supabase Auth verification for any other algorithm (e.g. RS256)
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    if (error || !data.user) throw new Error(error?.message ?? 'Invalid token');
+    return {
+      ...payload,
+      sub: data.user.id,
+      email: data.user.email,
+    };
   }
-  const { payload } = await jwtVerify(token, jwksCache);
+
+  if (typeof payload.exp === 'number' && payload.exp * 1000 < Date.now()) {
+    throw new Error('JWT expired');
+  }
   return payload;
 }
 
@@ -141,7 +186,8 @@ async function authenticateRequest(
   let payload: JWTPayload;
   try {
     payload = await verifySupabaseJwt(token);
-  } catch {
+  } catch (err) {
+    req.log.warn({ err: err instanceof Error ? err.message : String(err) }, 'jwt verification failed');
     return reply.code(401).send({
       error: { code: 'INVALID_TOKEN', message: 'Invalid or expired session' },
     });
