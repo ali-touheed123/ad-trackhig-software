@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import ExcelJS from 'exceljs';
-import PDFDocument from 'pdfkit';
+import type PDFDocumentType from 'pdfkit';
 import { z } from 'zod';
 import { enqueueMailOutbox, writeAuditLog } from '../db/scoped.js';
 import { redis } from '../lib/clients.js';
@@ -333,7 +333,11 @@ export async function reportRoutes(app: FastifyInstance) {
           .send(Buffer.from(buf));
       }
 
-      // PDF export via pdfkit
+      // PDF export via pdfkit (lazy-loaded to avoid CJS/ESM fontkit issue at startup)
+      const pdfkitMod = await (
+        Function('return import("pdfkit")') as () => Promise<{ default: typeof PDFDocumentType }>
+      )();
+      const PDFDocument = pdfkitMod.default;
       const pdfBuf = await new Promise<Buffer>((resolve) => {
         const doc = new PDFDocument({ margin: 36, size: 'A4' });
         const chunks: Buffer[] = [];

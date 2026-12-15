@@ -126,3 +126,5 @@ export function createApp() {
 export async function buildApp() {
   return createApp();
 }
+
+export default createApp();

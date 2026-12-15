@@ -47,3 +47,5 @@ export function createTrackerApp() {
 export async function buildTrackerApp() {
   return createTrackerApp();
 }
+
+export default createTrackerApp();
