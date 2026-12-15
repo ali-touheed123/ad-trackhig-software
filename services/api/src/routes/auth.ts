@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { SignJWT } from 'jose';
+import { loadJose } from '../lib/jose.js';
 import { z } from 'zod';
 import { writeAuditLog, enqueueMailOutbox } from '../db/scoped.js';
 import { env } from '../lib/env.js';
@@ -179,6 +179,7 @@ export async function authRoutes(app: FastifyInstance) {
           .update({ used_at: new Date().toISOString() })
           .eq('id', backupRow.id);
 
+        const { SignJWT } = await loadJose();
         const aal2Token = await new SignJWT({
           sub: auth.userId,
           email: auth.email,

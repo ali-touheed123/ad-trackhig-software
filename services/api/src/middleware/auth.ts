@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify, type JWTPayload } from 'jose';
+import type { JWTPayload } from 'jose';
+import { loadJose } from '../lib/jose.js';
 import { hasPermission, type Permission, type Role } from '@brand-analytics/shared';
 import { pgPool, redis } from '../lib/clients.js';
 import { env } from '../lib/env.js';
@@ -30,15 +31,19 @@ declare module 'fastify' {
 }
 
 const jwtSecretKey = new TextEncoder().encode(env.supabaseJwtSecret);
-const jwks = createRemoteJWKSet(new URL(`${env.supabaseUrl}/auth/v1/.well-known/jwks.json`));
+let jwksCache: ReturnType<typeof import('jose')['createRemoteJWKSet']> | null = null;
 
 async function verifySupabaseJwt(token: string): Promise<JWTPayload> {
+  const { createRemoteJWKSet, decodeProtectedHeader, jwtVerify } = await loadJose();
+  if (!jwksCache) {
+    jwksCache = createRemoteJWKSet(new URL(`${env.supabaseUrl}/auth/v1/.well-known/jwks.json`));
+  }
   const header = decodeProtectedHeader(token);
   if (header.alg === 'HS256') {
     const { payload } = await jwtVerify(token, jwtSecretKey);
     return payload;
   }
-  const { payload } = await jwtVerify(token, jwks);
+  const { payload } = await jwtVerify(token, jwksCache);
   return payload;
 }
 

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { SignJWT } from 'jose';
+import { loadJose } from '../lib/jose.js';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { enqueueMailOutbox, writeAuditLog } from '../db/scoped.js';
@@ -460,6 +460,7 @@ export async function publisherRoutes(app: FastifyInstance) {
         return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Publisher user not found' } });
       }
 
+      const { SignJWT } = await loadJose();
       const impersonationToken = await new SignJWT({
         sub: pub.user_id,
         email: pub.email,

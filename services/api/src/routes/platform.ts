@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { SignJWT } from 'jose';
+import { loadJose } from '../lib/jose.js';
 import { z } from 'zod';
 import { clickhouse, pgPool, redis } from '../lib/clients.js';
 import { env } from '../lib/env.js';
@@ -481,6 +481,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Active operator owner not found' } });
       }
       const owner = ownerRes.rows[0];
+      const { SignJWT } = await loadJose();
       const impersonationToken = await new SignJWT({
         sub: owner.id,
         email: owner.email,
