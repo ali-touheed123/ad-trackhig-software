@@ -19,6 +19,12 @@ const bulkConversionSchema = z.object({
   reasonCode: z.string().min(1).max(120),
 });
 
+const manualConvertSchema = z.object({
+  payoutMinor: z.number().int().min(0).optional(),
+  revenueMinor: z.number().int().min(0).optional(),
+  reasonCode: z.string().max(120).optional(),
+});
+
 export async function trafficRoutes(app: FastifyInstance) {
   // 1. Clicks log (ClickHouse, always scoped by account_id)
   app.get(
@@ -420,6 +426,242 @@ export async function trafficRoutes(app: FastifyInstance) {
       }
 
       return { ok: true, updated: updatedRows.length, status: targetStatus };
+    },
+  );
+
+  // 7. Manual click-to-conversion (Afflooper convert-to-conversion parity)
+  app.post(
+    '/clicks/:clickId/convert',
+    { preHandler: [requireAuth, requirePermission('conversions:manual_add')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      if (!auth.accountId) {
+        return reply.code(400).send({ error: { code: 'MISSING_ACCOUNT', message: 'Account required' } });
+      }
+      const { clickId } = req.params as { clickId: string };
+      const parsed = manualConvertSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: { code: 'VALIDATION_ERROR', message: 'Invalid conversion payload' },
+        });
+      }
+
+      // 1. Lookup click from Redis (fast path) or ClickHouse (scoped by account_id)
+      let clickMeta: {
+        offerId: string;
+        publisherId: string;
+        subPublisherId: string | null;
+        networkId: string | null;
+        at: string;
+        ip: string;
+        device: string;
+        state: string;
+        fraudScore: number;
+        fraudReasons: string[];
+        revenueMinor?: number;
+        payoutMinor?: number;
+        currency?: string;
+        allowDuplicateConversions?: boolean;
+      } | null = null;
+
+      try {
+        await redis.connect().catch(() => undefined);
+        const raw = await redis.get(`click:${clickId}`);
+        if (raw) {
+          const c = JSON.parse(raw) as Record<string, unknown>;
+          if (c.accountId === auth.accountId) {
+            clickMeta = {
+              offerId: String(c.offerId),
+              publisherId: String(c.publisherId),
+              subPublisherId: c.subPublisherId ? String(c.subPublisherId) : null,
+              networkId: c.networkId ? String(c.networkId) : null,
+              at: String(c.at ?? new Date().toISOString()),
+              ip: String(c.ip ?? ''),
+              device: String(c.device ?? 'pc'),
+              state: String(c.state ?? ''),
+              fraudScore: Number(c.fraudScore ?? 0),
+              fraudReasons: Array.isArray(c.fraudReasons) ? (c.fraudReasons as string[]) : [],
+              revenueMinor: typeof c.revenueMinor === 'number' ? c.revenueMinor : undefined,
+              payoutMinor: typeof c.payoutMinor === 'number' ? c.payoutMinor : undefined,
+              currency: typeof c.currency === 'string' ? c.currency : undefined,
+              allowDuplicateConversions: Boolean(c.allowDuplicateConversions),
+            };
+          }
+        }
+      } catch {
+        // fallback to ClickHouse
+      }
+
+      if (!clickMeta) {
+        try {
+          const chRes = await clickhouse.query({
+            query: `SELECT offer_id, publisher_id, sub_publisher_id, network_id, at, toString(ip) AS ip, toString(device) AS device, state, fraud_score, fraud_reasons
+                    FROM brand_analytics.click_events
+                    WHERE account_id = {accountId:String} AND click_id = {clickId:String}
+                    LIMIT 1`,
+            query_params: { accountId: auth.accountId, clickId },
+            format: 'JSONEachRow',
+          });
+          const rows = await chRes.json<Record<string, unknown>>();
+          const ch = rows[0];
+          if (ch) {
+            clickMeta = {
+              offerId: String(ch.offer_id),
+              publisherId: String(ch.publisher_id),
+              subPublisherId: ch.sub_publisher_id ? String(ch.sub_publisher_id) : null,
+              networkId: ch.network_id ? String(ch.network_id) : null,
+              at: String(ch.at ?? new Date().toISOString()),
+              ip: String(ch.ip ?? ''),
+              device: String(ch.device ?? 'pc'),
+              state: String(ch.state ?? ''),
+              fraudScore: Number(ch.fraud_score ?? 0),
+              fraudReasons: Array.isArray(ch.fraud_reasons) ? (ch.fraud_reasons as string[]) : [],
+            };
+          }
+        } catch {
+          // ClickHouse may be disabled
+        }
+      }
+
+      if (!clickMeta) {
+        return reply.code(404).send({ error: { code: 'CLICK_NOT_FOUND', message: 'Click not found' } });
+      }
+
+      // 2. Resolve offer/network/override defaults from Postgres
+      const offerRes = await pgPool.query(
+        `select o.revenue_minor, o.payout_minor, o.currency, o.network_id,
+                coalesce(n.allow_duplicate_conversions, false) as allow_dup,
+                oa.payout_override_minor
+         from public.offers o
+         left join public.networks n on n.id = o.network_id
+         left join public.offer_assignments oa on oa.offer_id = o.id and oa.publisher_id = $2
+         where o.account_id = $1 and o.id = $3
+         limit 1`,
+        [auth.accountId, clickMeta.publisherId, clickMeta.offerId],
+      );
+      const offerRow = offerRes.rows[0];
+      const allowDuplicate = Boolean(offerRow?.allow_dup ?? clickMeta.allowDuplicateConversions);
+      const revenueMinor =
+        parsed.data.revenueMinor ??
+        Number(offerRow?.revenue_minor ?? clickMeta.revenueMinor ?? 0);
+      const payoutMinor =
+        parsed.data.payoutMinor ??
+        Number(offerRow?.payout_override_minor ?? offerRow?.payout_minor ?? clickMeta.payoutMinor ?? 0);
+      const currency = String(offerRow?.currency ?? clickMeta.currency ?? 'USD');
+      const networkId = offerRow?.network_id ?? clickMeta.networkId ?? null;
+      const reasonCode = parsed.data.reasonCode?.trim() || 'manual_convert';
+      const ctitSeconds = Math.max(
+        0,
+        Math.round((Date.now() - new Date(clickMeta.at).getTime()) / 1000),
+      );
+
+      if (!allowDuplicate) {
+        const existing = await pgPool.query(
+          `select id from public.conversions where account_id = $1 and click_id = $2 limit 1`,
+          [auth.accountId, clickId],
+        );
+        if (existing.rows.length > 0) {
+          return reply.code(409).send({
+            error: { code: 'DUPLICATE_CONVERSION', message: 'Click is already converted' },
+          });
+        }
+      }
+
+      const client = await pgPool.connect();
+      let inserted: Record<string, unknown>;
+      try {
+        await client.query('BEGIN');
+        const ins = await client.query(
+          `insert into public.conversions (
+             account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id,
+             status, reason_code, revenue_minor, payout_minor, currency, txn_id,
+             ip, device, state, ctit_seconds, fraud_score, fraud_reasons, allow_duplicate,
+             reviewed_by, reviewed_at
+           ) values (
+             $1, $2, $3, $4, $5, $6,
+             'approved', $7, $8, $9, $10, $11,
+             $12, $13, $14, $15, $16, $17, $18,
+             $19, now()
+           ) returning *`,
+          [
+            auth.accountId,
+            clickId,
+            clickMeta.offerId,
+            clickMeta.publisherId,
+            clickMeta.subPublisherId,
+            networkId,
+            reasonCode,
+            revenueMinor,
+            payoutMinor,
+            currency,
+            `manual_${Date.now()}`,
+            clickMeta.ip,
+            clickMeta.device,
+            clickMeta.state,
+            ctitSeconds,
+            clickMeta.fraudScore,
+            clickMeta.fraudReasons,
+            allowDuplicate,
+            auth.userId,
+          ],
+        );
+        inserted = ins.rows[0];
+
+        await client.query(
+          `insert into public.ledger_entries (account_id, publisher_id, type, amount_minor, currency, ref_type, ref_id)
+           values ($1, $2, 'conversion_payout', $3, $4, 'conversion', $5)
+           on conflict (account_id, type, ref_type, ref_id) do nothing`,
+          [auth.accountId, clickMeta.publisherId, payoutMinor, currency, inserted.id],
+        );
+
+        await client.query(
+          `insert into public.audit_logs (account_id, actor_id, actor_role, action, entity_type, entity_id, after, ip)
+           values ($1, $2, $3, 'click.converted_manually', 'conversion', $4, $5, $6)`,
+          [
+            auth.accountId,
+            auth.userId,
+            auth.role,
+            inserted.id,
+            JSON.stringify({ clickId, revenueMinor, payoutMinor, currency, reasonCode }),
+            req.ip,
+          ],
+        );
+
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+
+      await redis
+        .xadd(
+          'events:conversion',
+          '*',
+          'payload',
+          JSON.stringify({
+            conversionId: inserted.id,
+            clickId: inserted.click_id,
+            accountId: inserted.account_id,
+            offerId: inserted.offer_id,
+            publisherId: inserted.publisher_id,
+            subPublisherId: inserted.sub_publisher_id ?? '',
+            networkId: inserted.network_id ?? '',
+            status: inserted.status,
+            reasonCode: inserted.reason_code ?? '',
+            revenueMinor: inserted.revenue_minor,
+            payoutMinor: inserted.payout_minor,
+            currency: inserted.currency,
+            ctitSeconds: inserted.ctit_seconds,
+            fraudScore: inserted.fraud_score,
+            version: Date.now(),
+            at: new Date(String(inserted.at)).toISOString(),
+          }),
+        )
+        .catch(() => undefined);
+
+      return reply.code(201).send({ conversion: inserted });
     },
   );
 }

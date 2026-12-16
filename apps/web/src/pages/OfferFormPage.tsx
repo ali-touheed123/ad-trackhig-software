@@ -61,6 +61,7 @@ export function OfferFormPage() {
     expiresAt: null,
     filters: { proxyCheck: true, httpsOnly: false, allowSnapchatBrowser: false, uniqueClick: false },
     referrer: 'direct',
+    referralParams: { utmSource: '', utmMedium: '', utmCampaign: '' },
     caps: { daily: 0, weekly: 0, monthly: 0, total: 0 },
     fallbackUrl: '',
     accessMode: 'open',
@@ -110,6 +111,11 @@ export function OfferFormPage() {
               uniqueClick: false,
             },
             referrer: (offer.referrer as OfferInput['referrer']) ?? 'direct',
+            referralParams: (offer.referral_params as OfferInput['referralParams']) ?? {
+              utmSource: '',
+              utmMedium: '',
+              utmCampaign: '',
+            },
             caps: (offer.caps as OfferInput['caps']) ?? { daily: 0, weekly: 0, monthly: 0, total: 0 },
             fallbackUrl: String(offer.fallback_url ?? ''),
             accessMode: (offer.access_mode as OfferInput['accessMode']) ?? 'open',
@@ -406,10 +412,59 @@ export function OfferFormPage() {
                 ))}
               </select>
               {form.referrer !== 'direct' && (
-                <p className="font-body text-body-sm text-amber p-2 rounded-sm bg-amber-container">
-                  Clicks go to {form.referrer} first. Only publishers on the referral exclusion list
-                  reach the offer directly.
-                </p>
+                <div className="flex flex-col gap-2">
+                  <p className="font-body text-body-sm text-amber p-2 rounded-sm bg-amber-container">
+                    Clicks go to {form.referrer} first. Only publishers on the referral exclusion list
+                    reach the offer directly.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="flex flex-col gap-1">
+                      <label className="font-label text-label-sm">utm_source</label>
+                      <input
+                        type="text"
+                        value={form.referralParams?.utmSource ?? ''}
+                        onChange={(e) =>
+                          updateForm('referralParams', {
+                            ...(form.referralParams ?? {}),
+                            utmSource: e.target.value,
+                          })
+                        }
+                        placeholder={form.referrer}
+                        className="rounded-md bg-surface border border-outline-variant px-2 py-1 font-mono text-mono-xs"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="font-label text-label-sm">utm_medium</label>
+                      <input
+                        type="text"
+                        value={form.referralParams?.utmMedium ?? ''}
+                        onChange={(e) =>
+                          updateForm('referralParams', {
+                            ...(form.referralParams ?? {}),
+                            utmMedium: e.target.value,
+                          })
+                        }
+                        placeholder="cpc"
+                        className="rounded-md bg-surface border border-outline-variant px-2 py-1 font-mono text-mono-xs"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="font-label text-label-sm">utm_campaign</label>
+                      <input
+                        type="text"
+                        value={form.referralParams?.utmCampaign ?? ''}
+                        onChange={(e) =>
+                          updateForm('referralParams', {
+                            ...(form.referralParams ?? {}),
+                            utmCampaign: e.target.value,
+                          })
+                        }
+                        placeholder="spring_promo"
+                        className="rounded-md bg-surface border border-outline-variant px-2 py-1 font-mono text-mono-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
           </div>

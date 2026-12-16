@@ -32,6 +32,7 @@ function mapOfferToDb(input: ReturnType<typeof offerInputSchema.parse>) {
     expires_at: input.expiresAt ?? null,
     filters: input.filters,
     referrer: input.referrer,
+    referral_params: input.referralParams,
     caps: input.caps,
     fallback_url: input.fallbackUrl ?? '',
     access_mode: input.accessMode,
@@ -298,6 +299,7 @@ export async function offerRoutes(app: FastifyInstance) {
       if (d.expiresAt !== undefined) patch.expires_at = d.expiresAt;
       if (d.filters !== undefined) patch.filters = d.filters;
       if (d.referrer !== undefined) patch.referrer = d.referrer;
+      if (d.referralParams !== undefined) patch.referral_params = d.referralParams;
       if (d.caps !== undefined) patch.caps = d.caps;
       if (d.fallbackUrl !== undefined) patch.fallback_url = d.fallbackUrl;
       if (d.accessMode !== undefined) patch.access_mode = d.accessMode;

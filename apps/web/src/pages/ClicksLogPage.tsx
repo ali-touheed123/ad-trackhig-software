@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
+import { hasPermission } from '@brand-analytics/shared';
 import { apiRequest, getStoredToken } from '../lib/api';
+import { useAuth } from '../stores/useAuth';
 import { useRange } from '../stores/useRange';
 import {
   Badge,
@@ -10,9 +12,11 @@ import {
   Drawer,
   EmptyState,
   ErrorState,
+  Modal,
   SearchInput,
   StatusPill,
   Tabs,
+  useToast,
 } from '../components/ui';
 
 interface ClickRow {
@@ -44,6 +48,9 @@ interface PublisherActivityRow {
 const API_BASE = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export function ClicksLogPage() {
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const canManualConvert = Boolean(user && hasPermission(user.role, 'conversions:manual_add'));
   const range = useRange();
   const [subTab, setSubTab] = useState<'clicks' | 'activity'>('clicks');
   const [rows, setRows] = useState<ClickRow[]>([]);
@@ -55,6 +62,10 @@ export function ClicksLogPage() {
   const [streaming, setStreaming] = useState(false);
   const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState<ClickRow | null>(null);
+  const [convertTarget, setConvertTarget] = useState<ClickRow | null>(null);
+  const [payoutUsd, setPayoutUsd] = useState('');
+  const [convertReason, setConvertReason] = useState('manual_convert');
+  const [converting, setConverting] = useState(false);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -127,6 +138,41 @@ export function ClicksLogPage() {
     };
   }, [streaming, subTab, loadClicks]);
 
+  const openConvert = (row: ClickRow) => {
+    setConvertTarget(row);
+    setPayoutUsd('');
+    setConvertReason('manual_convert');
+  };
+
+  const handleManualConvert = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!convertTarget) return;
+    setConverting(true);
+    try {
+      const payload: Record<string, unknown> = {
+        reasonCode: convertReason.trim() || 'manual_convert',
+      };
+      if (payoutUsd.trim() !== '') {
+        payload.payoutMinor = Math.max(0, Math.round(Number(payoutUsd) * 100));
+      }
+      await apiRequest(`/clicks/${encodeURIComponent(convertTarget.click_id)}/convert`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      showToast({ message: `Converted ${convertTarget.click_id}`, tone: 'success' });
+      setConvertTarget(null);
+      setSelected(null);
+      await loadClicks();
+    } catch (err) {
+      showToast({
+        message: err instanceof Error ? err.message : 'Manual conversion failed',
+        tone: 'error',
+      });
+    } finally {
+      setConverting(false);
+    }
+  };
+
   const clickCols: ColumnDef<ClickRow>[] = [
     {
       accessorKey: 'click_id',
@@ -169,6 +215,22 @@ export function ClicksLogPage() {
       header: 'Time',
       cell: ({ row }) => new Date(row.original.at).toLocaleTimeString(),
     },
+    ...(canManualConvert
+      ? [
+          {
+            id: 'actions',
+            header: '',
+            cell: ({ row }: { row: { original: ClickRow } }) =>
+              row.original.status !== 'blocked' ? (
+                <div className="flex justify-end">
+                  <Button size="sm" variant="secondary" onClick={() => openConvert(row.original)}>
+                    Convert
+                  </Button>
+                </div>
+              ) : null,
+          } satisfies ColumnDef<ClickRow>,
+        ]
+      : []),
   ];
 
   const activityCols: ColumnDef<PublisherActivityRow>[] = [
@@ -298,9 +360,57 @@ export function ClicksLogPage() {
                 )}
               </div>
             </div>
+            {canManualConvert && selected.status !== 'blocked' && (
+              <Button onClick={() => openConvert(selected)}>Convert to conversion</Button>
+            )}
           </div>
         )}
       </Drawer>
+
+      <Modal
+        open={Boolean(convertTarget)}
+        onClose={() => setConvertTarget(null)}
+        title="Convert click to conversion"
+        description={convertTarget ? `Click ID: ${convertTarget.click_id}` : undefined}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConvertTarget(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="manual-convert-form" loading={converting}>
+              Approve & create conversion
+            </Button>
+          </>
+        }
+      >
+        <form id="manual-convert-form" onSubmit={handleManualConvert} className="flex flex-col gap-gutter-md">
+          <div className="flex flex-col gap-gutter-xs">
+            <label className="font-label text-label-md text-surface-on-surface">
+              Payout override (USD, optional)
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={payoutUsd}
+              onChange={(e) => setPayoutUsd(e.target.value)}
+              placeholder="Leave blank to use offer / publisher default"
+              className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-mono text-mono-sm"
+            />
+          </div>
+          <div className="flex flex-col gap-gutter-xs">
+            <label className="font-label text-label-md text-surface-on-surface">Reason code</label>
+            <input
+              type="text"
+              maxLength={120}
+              value={convertReason}
+              onChange={(e) => setConvertReason(e.target.value)}
+              placeholder="manual_convert"
+              className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
+            />
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

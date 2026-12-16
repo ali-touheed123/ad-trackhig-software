@@ -54,6 +54,24 @@ function appendClickId(url: string, macro: string, clickId: string): string {
   return `${url}${sep}click_id=${encodeURIComponent(clickId)}`;
 }
 
+function appendReferralParams(
+  url: string,
+  referrer: string,
+  params?: { utmSource?: string; utmMedium?: string; utmCampaign?: string },
+): string {
+  if (referrer === 'direct' || !params) return url;
+  const pairs: Array<[string, string]> = [];
+  if (params.utmSource?.trim()) pairs.push(['utm_source', params.utmSource.trim()]);
+  if (params.utmMedium?.trim()) pairs.push(['utm_medium', params.utmMedium.trim()]);
+  if (params.utmCampaign?.trim()) pairs.push(['utm_campaign', params.utmCampaign.trim()]);
+  if (pairs.length === 0) return url;
+  const parsed = new URL(url);
+  for (const [k, v] of pairs) {
+    parsed.searchParams.set(k, v);
+  }
+  return parsed.toString();
+}
+
 function renderReferrerBounce(referrer: string, destinationUrl: string): string {
   const refDomain =
     referrer === 'facebook'
@@ -207,7 +225,11 @@ export async function clickRoutes(app: FastifyInstance) {
 
     const clickId = `clk_${nanoid(16)}`;
     const rawDest = chooseDestination(offer, device);
-    const finalDest = appendClickId(rawDest, offer.clickMacro, clickId);
+    const finalDest = appendReferralParams(
+      appendClickId(rawDest, offer.clickMacro, clickId),
+      offer.referrer,
+      offer.referralParams,
+    );
     const status = fraud.decision === 'block' ? 'blocked' : 'valid';
 
     const eventPayload = {

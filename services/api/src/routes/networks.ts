@@ -118,6 +118,8 @@ export async function networkRoutes(app: FastifyInstance) {
           display_code: displayCode,
           name: parsed.data.name,
           software_type: parsed.data.softwareType,
+          custom_tracking_param: parsed.data.customTrackingParam || null,
+          custom_postback_url: parsed.data.customPostbackUrl || null,
           allow_duplicate_conversions: parsed.data.allowDuplicateConversions,
           payout_type: parsed.data.payoutType,
           default_currency: parsed.data.defaultCurrency,
@@ -168,7 +170,21 @@ export async function networkRoutes(app: FastifyInstance) {
 
       const patch: Record<string, unknown> = {};
       if (parsed.data.name !== undefined) patch.name = parsed.data.name;
-      if (parsed.data.softwareType !== undefined) patch.software_type = parsed.data.softwareType;
+      if (parsed.data.softwareType !== undefined) {
+        patch.software_type = parsed.data.softwareType;
+        const { data: tpl } = await supabaseAdmin
+          .from('postback_templates')
+          .select('id')
+          .eq('software_type', parsed.data.softwareType)
+          .maybeSingle();
+        patch.postback_template_id = tpl?.id ?? null;
+      }
+      if (parsed.data.customTrackingParam !== undefined) {
+        patch.custom_tracking_param = parsed.data.customTrackingParam || null;
+      }
+      if (parsed.data.customPostbackUrl !== undefined) {
+        patch.custom_postback_url = parsed.data.customPostbackUrl || null;
+      }
       if (parsed.data.allowDuplicateConversions !== undefined)
         patch.allow_duplicate_conversions = parsed.data.allowDuplicateConversions;
       if (parsed.data.payoutType !== undefined) patch.payout_type = parsed.data.payoutType;
@@ -238,7 +254,7 @@ export async function networkRoutes(app: FastifyInstance) {
       const { id } = req.params as { id: string };
       const { data: net } = await supabaseAdmin
         .from('networks')
-        .select('id, software_type, postback_template_id')
+        .select('id, software_type, postback_template_id, custom_tracking_param, custom_postback_url')
         .eq('account_id', auth.accountId!)
         .eq('id', id)
         .maybeSingle();
@@ -250,7 +266,16 @@ export async function networkRoutes(app: FastifyInstance) {
         .eq('software_type', net.software_type)
         .maybeSingle();
 
-      return { template: tpl };
+      return {
+        template: tpl
+          ? {
+              ...tpl,
+              url_pattern: net.custom_postback_url || tpl.url_pattern,
+            }
+          : null,
+        customTrackingParam: net.custom_tracking_param ?? null,
+        customPostbackUrl: net.custom_postback_url ?? null,
+      };
     },
   );
 
@@ -278,7 +303,10 @@ export async function networkRoutes(app: FastifyInstance) {
         ok: true,
         networkId: net.id,
         softwareType: net.software_type,
-        sampleUrl: tpl?.url_pattern ?? 'https://{domain}/postback?c={aff_click_id}&payout={payout}',
+        sampleUrl:
+          net.custom_postback_url ||
+          tpl?.url_pattern ||
+          'https://{domain}/postback?c={aff_click_id}&payout={payout}',
         checkedAt: new Date().toISOString(),
       };
     },

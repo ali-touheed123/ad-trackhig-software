@@ -21,6 +21,8 @@ interface NetworkRow {
   display_code: string;
   name: string;
   software_type: string;
+  custom_tracking_param?: string | null;
+  custom_postback_url?: string | null;
   allow_duplicate_conversions: boolean;
   payout_type: 'CPA' | 'CPL' | 'RevShare';
   default_currency: string;
@@ -52,6 +54,9 @@ export function NetworksPage() {
   const [editing, setEditing] = useState<NetworkRow | null>(null);
   const [name, setName] = useState('');
   const [softwareType, setSoftwareType] = useState('Custom');
+  const [softwareSearch, setSoftwareSearch] = useState('');
+  const [customTrackingParam, setCustomTrackingParam] = useState('');
+  const [customPostbackUrl, setCustomPostbackUrl] = useState('');
   const [allowDuplicates, setAllowDuplicates] = useState(false);
   const [payoutType, setPayoutType] = useState<'CPA' | 'CPL' | 'RevShare'>('CPA');
   const [currency, setCurrency] = useState('USD');
@@ -86,6 +91,9 @@ export function NetworksPage() {
     setEditing(null);
     setName('');
     setSoftwareType('Custom');
+    setSoftwareSearch('');
+    setCustomTrackingParam('');
+    setCustomPostbackUrl('');
     setAllowDuplicates(false);
     setPayoutType('CPA');
     setCurrency('USD');
@@ -98,6 +106,9 @@ export function NetworksPage() {
     setEditing(row);
     setName(row.name);
     setSoftwareType(row.software_type);
+    setSoftwareSearch('');
+    setCustomTrackingParam(row.custom_tracking_param ?? '');
+    setCustomPostbackUrl(row.custom_postback_url ?? '');
     setAllowDuplicates(row.allow_duplicate_conversions);
     setPayoutType(row.payout_type);
     setCurrency(row.default_currency);
@@ -112,6 +123,8 @@ export function NetworksPage() {
       const payload = {
         name,
         softwareType,
+        customTrackingParam: customTrackingParam.trim() || '',
+        customPostbackUrl: customPostbackUrl.trim() || '',
         allowDuplicateConversions: allowDuplicates,
         payoutType,
         defaultCurrency: currency,
@@ -287,18 +300,61 @@ export function NetworksPage() {
           </div>
 
           <div className="flex flex-col gap-gutter-xs">
-            <label className="font-label text-label-md text-surface-on-surface">Software type</label>
+            <label className="font-label text-label-md text-surface-on-surface">
+              Software type ({templates.length})
+            </label>
+            <input
+              type="text"
+              value={softwareSearch}
+              onChange={(e) => setSoftwareSearch(e.target.value)}
+              placeholder="Search 100+ software templates…"
+              className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
+            />
             <select
               value={softwareType}
               onChange={(e) => setSoftwareType(e.target.value)}
               className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
             >
-              {templates.map((t) => (
-                <option key={t.id} value={t.software_type}>
-                  {t.software_type}
-                </option>
-              ))}
+              {templates
+                .filter(
+                  (t) =>
+                    !softwareSearch.trim() ||
+                    t.software_type.toLowerCase().includes(softwareSearch.trim().toLowerCase()) ||
+                    t.software_type === softwareType,
+                )
+                .map((t) => (
+                  <option key={t.id} value={t.software_type}>
+                    {t.software_type}
+                  </option>
+                ))}
             </select>
+          </div>
+
+          <div className="flex flex-col gap-gutter-md p-gutter-md rounded-md bg-surface-low border border-outline-variant">
+            <div className="flex flex-col gap-gutter-xs">
+              <label className="font-label text-label-md text-surface-on-surface">
+                Custom Click ID Macro (optional)
+              </label>
+              <input
+                type="text"
+                value={customTrackingParam}
+                onChange={(e) => setCustomTrackingParam(e.target.value)}
+                placeholder="e.g. sub1 or {aff_click_id}"
+                className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-mono text-mono-sm"
+              />
+            </div>
+            <div className="flex flex-col gap-gutter-xs">
+              <label className="font-label text-label-md text-surface-on-surface">
+                Custom Postback URL Override (optional)
+              </label>
+              <input
+                type="text"
+                value={customPostbackUrl}
+                onChange={(e) => setCustomPostbackUrl(e.target.value)}
+                placeholder="https://{domain}/postback?c={sub1}&payout={payout}&txn={tid}"
+                className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-mono text-mono-sm"
+              />
+            </div>
           </div>
 
           <label className="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-surface-low border border-outline-variant cursor-pointer">

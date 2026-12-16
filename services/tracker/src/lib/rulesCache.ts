@@ -55,6 +55,7 @@ export interface CachedOffer {
     uniqueClick?: boolean;
   };
   referrer: 'direct' | 'facebook' | 'google' | 'youtube';
+  referralParams: { utmSource?: string; utmMedium?: string; utmCampaign?: string };
   caps: { daily: number; weekly: number; monthly: number; total: number };
   fallbackUrl: string;
   accessMode: 'open' | 'approval_required';
@@ -144,6 +145,7 @@ export async function getOfferByPublicId(publicId: string): Promise<CachedOffer 
       expiresAt: r.expires_at ? new Date(r.expires_at).toISOString() : null,
       filters: r.filters ?? {},
       referrer: r.referrer ?? 'direct',
+      referralParams: r.referral_params ?? {},
       caps: r.caps ?? { daily: 0, weekly: 0, monthly: 0, total: 0 },
       fallbackUrl: r.fallback_url ?? '',
       accessMode: r.access_mode ?? 'open',

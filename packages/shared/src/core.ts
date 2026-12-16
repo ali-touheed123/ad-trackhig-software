@@ -12,6 +12,8 @@ export const OFFER_REFERRERS = ['direct', 'facebook', 'google', 'youtube'] as co
 export const networkInputSchema = z.object({
   name: z.string().min(2).max(120),
   softwareType: z.string().min(1).max(60).default('Custom'),
+  customTrackingParam: z.string().max(64).optional().or(z.literal('')),
+  customPostbackUrl: z.string().max(500).optional().or(z.literal('')),
   allowDuplicateConversions: z.boolean().default(false),
   payoutType: z.enum(PAYOUT_TYPES).default('CPA'),
   defaultCurrency: z.string().length(3).default('USD'),
@@ -83,6 +85,13 @@ export const offerInputSchema = z.object({
       uniqueClick: false,
     }),
   referrer: z.enum(OFFER_REFERRERS).default('direct'),
+  referralParams: z
+    .object({
+      utmSource: z.string().max(120).optional().or(z.literal('')),
+      utmMedium: z.string().max(120).optional().or(z.literal('')),
+      utmCampaign: z.string().max(120).optional().or(z.literal('')),
+    })
+    .default({}),
   caps: z
     .object({
       daily: z.number().int().min(0).default(0),
