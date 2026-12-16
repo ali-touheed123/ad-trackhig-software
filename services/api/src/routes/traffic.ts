@@ -125,11 +125,53 @@ export async function trafficRoutes(app: FastifyInstance) {
       `;
 
       let rows: Record<string, unknown>[] = [];
-      try {
-        const res = await clickhouse.query({ query: sql, query_params: params, format: 'JSONEachRow' });
-        rows = await res.json<Record<string, unknown>>();
-      } catch {
-        // ClickHouse optional in free-tier mode
+      if (process.env.CLICKHOUSE_URL) {
+        try {
+          const res = await clickhouse.query({ query: sql, query_params: params, format: 'JSONEachRow' });
+          rows = await res.json<Record<string, unknown>>();
+        } catch {
+          // fall back to Postgres
+        }
+      }
+      if (rows.length === 0 && !process.env.CLICKHOUSE_URL) {
+        const pgConds = ['account_id = $1'];
+        const pgParams: unknown[] = [auth.accountId];
+        const addPg = (clause: string, val: unknown) => {
+          pgParams.push(val);
+          pgConds.push(clause.replace('?', `$${pgParams.length}`));
+        };
+        if (q.status) addPg('status = ?', q.status);
+        if (q.publisherId) addPg('publisher_id = ?::uuid', q.publisherId);
+        if (q.offerId) addPg('offer_id = ?::uuid', q.offerId);
+        if (q.networkId) addPg('network_id = ?', q.networkId);
+        if (q.country) addPg('country = ?', q.country.toUpperCase());
+        if (q.device) addPg('device = ?', q.device);
+        if (q.fraudMin) addPg('fraud_score >= ?::real', Number(q.fraudMin));
+        if (q.fraudMax) addPg('fraud_score <= ?::real', Number(q.fraudMax));
+        if (q.clickId) addPg('click_id = ?', q.clickId);
+        if (q.ip) addPg('ip = ?', q.ip);
+        if (q.sub) {
+          pgParams.push(q.sub);
+          const idx = pgParams.length;
+          pgConds.push(`(sub1 = $${idx} or sub2 = $${idx} or sub3 = $${idx})`);
+        }
+        if (q.from) addPg('at >= ?::timestamptz', q.from);
+        if (q.to) addPg('at <= ?::timestamptz', `${q.to}T23:59:59.999Z`);
+        if (q.cursor) addPg('at < ?::timestamptz', q.cursor);
+        pgParams.push(pageSize + 1);
+        const pgRes = await pgPool
+          .query(
+            `select account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id, domain_id,
+                    at, ip, country, state, device, os, browser, referrer,
+                    sub1, sub2, sub3, sub4, sub5, fraud_score, fraud_reasons, status, destination_host
+             from public.click_events
+             where ${pgConds.join(' and ')}
+             order by at desc
+             limit $${pgParams.length}`,
+            pgParams,
+          )
+          .catch(() => ({ rows: [] }));
+        rows = pgRes.rows;
       }
       const hasMore = rows.length > pageSize;
       const items = hasMore ? rows.slice(0, pageSize) : rows;
@@ -277,19 +319,33 @@ export async function trafficRoutes(app: FastifyInstance) {
       if (!conv) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Conversion not found' } });
 
       let clickRow: Record<string, unknown> | null = null;
-      try {
-        const res = await clickhouse.query({
-          query: `SELECT at, toString(ip) AS ip, toString(device) AS device, country, destination_host
-                  FROM brand_analytics.click_events
-                  WHERE account_id = {accountId:String} AND click_id = {clickId:String}
-                  LIMIT 1`,
-          query_params: { accountId: auth.accountId!, clickId: conv.click_id },
-          format: 'JSONEachRow',
-        });
-        const rows = await res.json<Record<string, unknown>>();
-        clickRow = rows[0] ?? null;
-      } catch {
-        // ClickHouse optional if click still in Redis
+      if (process.env.CLICKHOUSE_URL) {
+        try {
+          const res = await clickhouse.query({
+            query: `SELECT at, toString(ip) AS ip, toString(device) AS device, country, destination_host
+                    FROM brand_analytics.click_events
+                    WHERE account_id = {accountId:String} AND click_id = {clickId:String}
+                    LIMIT 1`,
+            query_params: { accountId: auth.accountId!, clickId: conv.click_id },
+            format: 'JSONEachRow',
+          });
+          const rows = await res.json<Record<string, unknown>>();
+          clickRow = rows[0] ?? null;
+        } catch {
+          // fallback to Postgres
+        }
+      }
+      if (!clickRow) {
+        const pgClick = await pgPool
+          .query(
+            `select at, ip, device, country, destination_host
+             from public.click_events
+             where account_id = $1 and click_id = $2
+             limit 1`,
+            [auth.accountId!, conv.click_id],
+          )
+          .catch(() => ({ rows: [] }));
+        clickRow = pgClick.rows[0] ?? null;
       }
 
       return {
@@ -492,7 +548,7 @@ export async function trafficRoutes(app: FastifyInstance) {
         // fallback to ClickHouse
       }
 
-      if (!clickMeta) {
+      if (!clickMeta && process.env.CLICKHOUSE_URL) {
         try {
           const chRes = await clickhouse.query({
             query: `SELECT offer_id, publisher_id, sub_publisher_id, network_id, at, toString(ip) AS ip, toString(device) AS device, state, fraud_score, fraud_reasons
@@ -519,7 +575,34 @@ export async function trafficRoutes(app: FastifyInstance) {
             };
           }
         } catch {
-          // ClickHouse may be disabled
+          // fallback to Postgres
+        }
+      }
+
+      if (!clickMeta) {
+        const pgClick = await pgPool
+          .query(
+            `select offer_id, publisher_id, sub_publisher_id, network_id, at, ip, device, state, fraud_score, fraud_reasons
+             from public.click_events
+             where account_id = $1 and click_id = $2
+             limit 1`,
+            [auth.accountId, clickId],
+          )
+          .catch(() => ({ rows: [] }));
+        const ch = pgClick.rows[0];
+        if (ch) {
+          clickMeta = {
+            offerId: String(ch.offer_id),
+            publisherId: String(ch.publisher_id),
+            subPublisherId: ch.sub_publisher_id ? String(ch.sub_publisher_id) : null,
+            networkId: ch.network_id ? String(ch.network_id) : null,
+            at: String(ch.at ?? new Date().toISOString()),
+            ip: String(ch.ip ?? ''),
+            device: String(ch.device ?? 'pc'),
+            state: String(ch.state ?? ''),
+            fraudScore: Number(ch.fraud_score ?? 0),
+            fraudReasons: Array.isArray(ch.fraud_reasons) ? (ch.fraud_reasons as string[]) : [],
+          };
         }
       }
 

@@ -40,16 +40,28 @@ async function lookupClickContext(clickId: string): Promise<ClickContext | null>
   }
 
   try {
-    const res = await clickhouse.query({
-      query: `SELECT account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id, at, toString(ip) AS ip, country, state, toString(device) AS device, sub1, sub2, sub3, sub4, sub5, fraud_score, fraud_reasons
-              FROM brand_analytics.click_events
-              WHERE click_id = {clickId:String}
-              LIMIT 1`,
-      query_params: { clickId },
-      format: 'JSONEachRow',
-    });
-    const rows = await res.json<Record<string, unknown>>();
-    const chRow = rows[0];
+    let chRow: Record<string, unknown> | undefined;
+    if (process.env.CLICKHOUSE_URL) {
+      const res = await clickhouse.query({
+        query: `SELECT account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id, at, toString(ip) AS ip, country, state, toString(device) AS device, sub1, sub2, sub3, sub4, sub5, fraud_score, fraud_reasons
+                FROM brand_analytics.click_events
+                WHERE click_id = {clickId:String}
+                LIMIT 1`,
+        query_params: { clickId },
+        format: 'JSONEachRow',
+      });
+      const rows = await res.json<Record<string, unknown>>();
+      chRow = rows[0];
+    } else {
+      const pgRes = await pgPool.query(
+        `select account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id, at, ip, country, state, device, sub1, sub2, sub3, sub4, sub5, fraud_score, fraud_reasons
+         from public.click_events
+         where click_id = $1
+         limit 1`,
+        [clickId],
+      );
+      chRow = pgRes.rows[0];
+    }
     if (!chRow) return null;
 
     const offerRes = await pgPool.query(

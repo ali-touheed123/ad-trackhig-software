@@ -7,7 +7,7 @@ import {
   HttpIpIntel,
   evaluateClickFraud,
 } from '@brand-analytics/fraud';
-import { redis } from '../lib/clients.js';
+import { pgPool, redis } from '../lib/clients.js';
 import { getOfferTimeParts, parseDevice } from '../lib/geoUa.js';
 import {
   getAccountRules,
@@ -278,6 +278,49 @@ export async function clickRoutes(app: FastifyInstance) {
       .set(`click:${clickId}`, JSON.stringify(clickContext), 'EX', CLICK_CONTEXT_TTL_SEC)
       .xadd('events:click', '*', 'payload', JSON.stringify(eventPayload))
       .exec();
+
+    // Persist click directly to Supabase Postgres when ClickHouse is not configured
+    if (!process.env.CLICKHOUSE_URL) {
+      await pgPool
+        .query(
+          `insert into public.click_events (
+             account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id, domain_id,
+             at, ip, country, state, device, os, browser, referrer,
+             sub1, sub2, sub3, sub4, sub5, fraud_score, fraud_reasons, status, destination_host
+           ) values (
+             $1, $2, $3, $4, $5, $6, $7,
+             $8, $9, $10, $11, $12, $13, $14, $15,
+             $16, $17, $18, $19, $20, $21, $22, $23, $24
+           ) on conflict (account_id, click_id) do nothing`,
+          [
+            eventPayload.accountId,
+            eventPayload.clickId,
+            eventPayload.offerId,
+            eventPayload.publisherId,
+            eventPayload.subPublisherId,
+            eventPayload.networkId,
+            eventPayload.domainId,
+            eventPayload.at,
+            eventPayload.ip,
+            eventPayload.country,
+            eventPayload.state,
+            eventPayload.device,
+            eventPayload.os,
+            eventPayload.browser,
+            eventPayload.referrer,
+            eventPayload.sub1,
+            eventPayload.sub2,
+            eventPayload.sub3,
+            eventPayload.sub4,
+            eventPayload.sub5,
+            eventPayload.fraudScore,
+            eventPayload.fraudReasons,
+            eventPayload.status,
+            eventPayload.destinationHost,
+          ],
+        )
+        .catch(() => undefined);
+    }
 
     if (status === 'blocked') {
       return reply.code(403).type('text/html').send(neutralPage('Traffic blocked', 'Request blocked by traffic filters.'));

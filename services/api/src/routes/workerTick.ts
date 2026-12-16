@@ -40,11 +40,55 @@ async function drainStream(
   }
 
   if (rows.length > 0) {
-    await clickhouse.insert({
-      table: `brand_analytics.${table}`,
-      values: rows,
-      format: 'JSONEachRow',
-    });
+    if (process.env.CLICKHOUSE_URL) {
+      await clickhouse.insert({
+        table: `brand_analytics.${table}`,
+        values: rows,
+        format: 'JSONEachRow',
+      });
+    } else if (table === 'click_events') {
+      for (const r of rows) {
+        await pgPool
+          .query(
+            `insert into public.click_events (
+               account_id, click_id, offer_id, publisher_id, sub_publisher_id, network_id, domain_id,
+               at, ip, country, state, device, os, browser, referrer,
+               sub1, sub2, sub3, sub4, sub5, fraud_score, fraud_reasons, status, destination_host
+             ) values (
+               $1, $2, $3, $4, $5, $6, $7,
+               $8, $9, $10, $11, $12, $13, $14, $15,
+               $16, $17, $18, $19, $20, $21, $22, $23, $24
+             ) on conflict (account_id, click_id) do nothing`,
+            [
+              r.accountId,
+              r.clickId,
+              r.offerId,
+              r.publisherId,
+              r.subPublisherId ?? '',
+              r.networkId ?? '',
+              r.domainId ?? '',
+              r.at ?? new Date().toISOString(),
+              r.ip ?? '',
+              r.country ?? 'US',
+              r.state ?? '',
+              r.device ?? 'pc',
+              r.os ?? '',
+              r.browser ?? '',
+              r.referrer ?? '',
+              r.sub1 ?? '',
+              r.sub2 ?? '',
+              r.sub3 ?? '',
+              r.sub4 ?? '',
+              r.sub5 ?? '',
+              Number(r.fraudScore ?? 0),
+              Array.isArray(r.fraudReasons) ? r.fraudReasons : [],
+              r.status ?? 'valid',
+              r.destinationHost ?? '',
+            ],
+          )
+          .catch(() => undefined);
+      }
+    }
   }
   if (ids.length > 0) {
     await redis.xack(stream, group, ...ids);
@@ -75,13 +119,10 @@ export async function workerTickRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
-    const hasClickHouse = Boolean(process.env.CLICKHOUSE_URL || process.env.NODE_ENV !== 'production');
-    const [clicksDrained, convsDrained] = hasClickHouse
-      ? await Promise.all([
-          drainStream('events:click', 'click_events').catch(() => 0),
-          drainStream('events:conversion', 'conversion_events').catch(() => 0),
-        ])
-      : [0, 0];
+    const [clicksDrained, convsDrained] = await Promise.all([
+      drainStream('events:click', 'click_events').catch(() => 0),
+      drainStream('events:conversion', 'conversion_events').catch(() => 0),
+    ]);
 
     // Auto-approve conversions past hold window
     const approvedRes = await pgPool

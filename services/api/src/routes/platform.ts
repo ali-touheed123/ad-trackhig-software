@@ -71,21 +71,36 @@ async function getMonthlyClicksByAccount(): Promise<Record<string, number>> {
   const yyyymm = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
   const out: Record<string, number> = {};
 
-  try {
-    const chRes = await clickhouse.query({
-      query: `SELECT account_id, sum(clicks) AS clicks
-              FROM brand_analytics.stats_daily
-              WHERE day >= toDate({monthStart:String})
-              GROUP BY account_id`,
-      query_params: { monthStart },
-      format: 'JSONEachRow',
-    });
-    const rows = await chRes.json<{ account_id: string; clicks: string | number }>();
-    for (const r of rows) {
+  if (process.env.CLICKHOUSE_URL) {
+    try {
+      const chRes = await clickhouse.query({
+        query: `SELECT account_id, sum(clicks) AS clicks
+                FROM brand_analytics.stats_daily
+                WHERE day >= toDate({monthStart:String})
+                GROUP BY account_id`,
+        query_params: { monthStart },
+        format: 'JSONEachRow',
+      });
+      const rows = await chRes.json<{ account_id: string; clicks: string | number }>();
+      for (const r of rows) {
+        out[r.account_id] = Number(r.clicks ?? 0);
+      }
+    } catch {
+      // fallback to Postgres / Redis counters
+    }
+  } else {
+    const pgRes = await pgPool
+      .query(
+        `select account_id, count(*)::int as clicks
+         from public.click_events
+         where at >= $1::timestamptz
+         group by account_id`,
+        [`${monthStart}T00:00:00Z`],
+      )
+      .catch(() => ({ rows: [] }));
+    for (const r of pgRes.rows as Array<{ account_id: string; clicks: number }>) {
       out[r.account_id] = Number(r.clicks ?? 0);
     }
-  } catch {
-    // fallback to Redis counters if ClickHouse is unavailable
   }
 
   // Merge with live Redis quota counters so simulator clicks appear immediately
