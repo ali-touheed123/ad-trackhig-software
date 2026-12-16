@@ -14,6 +14,7 @@ import { CommandPalette, DateRangePicker, Icon, type CommandItem } from '../comp
 const NAV_ITEMS = [
   { to: '/app', key: 'nav.overview', icon: 'dashboard', end: true },
   { to: '/app/offers', key: 'nav.offers', icon: 'layers', end: false },
+  { to: '/app/networks', key: 'nav.networks', icon: 'hub', end: false },
   { to: '/app/publishers', key: 'nav.publishers', icon: 'group', end: false },
   { to: '/app/traffic', key: 'nav.traffic', icon: 'swap_calls', end: false },
   { to: '/app/reports', key: 'nav.reports', icon: 'bar_chart', end: false },
