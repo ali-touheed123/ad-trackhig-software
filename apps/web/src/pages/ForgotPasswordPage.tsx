@@ -84,12 +84,15 @@ export function ForgotPasswordPage() {
           )}
 
           {step === 'email' ? (
-            <form onSubmit={handleSendCode} className="flex flex-col gap-gutter-md">
+            <form key="step-email" onSubmit={handleSendCode} className="flex flex-col gap-gutter-md">
               <div>
                 <label className="block text-label-md text-surface-on-surface mb-1">Email address</label>
                 <input
+                  key="reset-email"
+                  name="email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
@@ -104,10 +107,12 @@ export function ForgotPasswordPage() {
               </Link>
             </form>
           ) : (
-            <form onSubmit={handleReset} className="flex flex-col gap-gutter-md">
+            <form key="step-code" onSubmit={handleReset} autoComplete="off" className="flex flex-col gap-gutter-md">
               <div>
                 <label className="block text-label-md text-surface-on-surface mb-1">Verification code</label>
                 <input
+                  key="otp-code"
+                  name="otp_code"
                   type="text"
                   required
                   inputMode="numeric"
@@ -121,9 +126,12 @@ export function ForgotPasswordPage() {
               <div>
                 <label className="block text-label-md text-surface-on-surface mb-1">New password</label>
                 <input
+                  key="new-password"
+                  name="new_password"
                   type="password"
                   required
                   minLength={8}
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
@@ -133,9 +141,12 @@ export function ForgotPasswordPage() {
               <div>
                 <label className="block text-label-md text-surface-on-surface mb-1">Confirm new password</label>
                 <input
+                  key="confirm-password"
+                  name="confirm_password"
                   type="password"
                   required
                   minLength={8}
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter new password"
