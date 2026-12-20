@@ -54,7 +54,7 @@
       }
     },
     {
-      "source": "/((?!assets/|api/|go-go|postback|healthz|.*\\..*).*)",
+      "source": "/((?!assets/|ba-assets/|api/|go-go|postback|healthz|.*\\..*).*)",
       "destination": "/index.html"
     },
     {
