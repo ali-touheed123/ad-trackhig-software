@@ -73,8 +73,8 @@ export function ForgotPasswordPage() {
           title="Reset your password"
           subtitle={
             step === 'email'
-              ? 'Enter your email and we will send a 6-digit verification code.'
-              : `Enter the 6-digit code sent to ${email} and choose a new password.`
+              ? 'Enter your email and we will send a verification code.'
+              : `Enter the verification code sent to ${email} and choose a new password.`
           }
         >
           {error && (
@@ -106,7 +106,7 @@ export function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleReset} className="flex flex-col gap-gutter-md">
               <div>
-                <label className="block text-label-md text-surface-on-surface mb-1">6-digit verification code</label>
+                <label className="block text-label-md text-surface-on-surface mb-1">Verification code</label>
                 <input
                   type="text"
                   required
@@ -114,7 +114,7 @@ export function ForgotPasswordPage() {
                   autoComplete="one-time-code"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="123456"
+                  placeholder="12345678"
                   className="w-full rounded-md bg-surface border border-outline-variant px-gutter-md py-gutter-sm font-mono text-body-sm text-surface-on-surface tracking-widest"
                 />
               </div>
