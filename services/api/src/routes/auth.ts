@@ -34,6 +34,12 @@ const forgotSchema = z.object({
   email: z.string().email(),
 });
 
+const resetWithCodeSchema = z.object({
+  email: z.string().email(),
+  code: z.string().trim().min(6).max(12),
+  newPassword: z.string().min(8).max(128),
+});
+
 const acceptInviteSchema = z.object({
   token: z.string().min(16),
   password: z.string().min(8).max(128),
@@ -254,6 +260,13 @@ export async function authRoutes(app: FastifyInstance) {
         .maybeSingle();
 
       if (userRow) {
+        const userClient = createSupabaseUserClient();
+        const { error: resetErr } = await userClient.auth.resetPasswordForEmail(email, {
+          redirectTo: `${env.corsOrigin}/forgot`,
+        });
+        if (resetErr) {
+          req.log.warn({ err: resetErr.message, userId: userRow.id }, 'Supabase resetPasswordForEmail failed');
+        }
         const resetToken = crypto.randomBytes(24).toString('hex');
         const link = `${env.corsOrigin}/accept-invite?token=${resetToken}`;
         await enqueueMailOutbox({
@@ -263,9 +276,69 @@ export async function authRoutes(app: FastifyInstance) {
           body: `Reset link: ${link}`,
           meta: { type: 'password_reset', userId: userRow.id, inviteToken: resetToken, used: false },
         });
-        req.log.info({ userId: userRow.id }, 'Password reset link generated');
+        req.log.info({ userId: userRow.id }, 'Password reset code/link requested');
       }
     }
+    return { ok: true };
+  });
+
+  app.post('/auth/reset-with-code', authRateLimit, async (req, reply) => {
+    const parsed = resetWithCodeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        error: { code: 'VALIDATION_ERROR', message: 'Valid email, 6-digit code, and 8+ char password required' },
+      });
+    }
+
+    const email = parsed.data.email.trim().toLowerCase();
+    const { code, newPassword } = parsed.data;
+
+    const userClient = createSupabaseUserClient();
+    const { data, error } = await userClient.auth.verifyOtp({
+      email,
+      token: code,
+      type: 'recovery',
+    });
+
+    if (error || !data.user) {
+      return reply.code(400).send({
+        error: { code: 'INVALID_CODE', message: 'Invalid or expired verification code' },
+      });
+    }
+
+    const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(data.user.id, {
+      password: newPassword,
+    });
+    if (updErr) {
+      return reply.code(500).send({
+        error: { code: 'RESET_FAILED', message: 'Could not update password' },
+      });
+    }
+
+    const { data: userRow } = await supabaseAdmin
+      .from('users')
+      .select('id, account_id, role')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    await supabaseAdmin
+      .from('sessions')
+      .update({ revoked_at: new Date().toISOString() })
+      .eq('user_id', data.user.id)
+      .is('revoked_at', null);
+
+    if (userRow?.account_id) {
+      await writeAuditLog({
+        accountId: userRow.account_id,
+        actorId: data.user.id,
+        actorRole: userRow.role,
+        action: 'auth.password_reset_otp',
+        entityType: 'user',
+        entityId: data.user.id,
+        ip: req.ip,
+      });
+    }
+
     return { ok: true };
   });
 
