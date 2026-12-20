@@ -59,7 +59,7 @@ export function NetworksPage() {
   const [customPostbackUrl, setCustomPostbackUrl] = useState('');
   const [allowDuplicates, setAllowDuplicates] = useState(false);
   const [payoutType, setPayoutType] = useState<'CPA' | 'CPL' | 'RevShare'>('CPA');
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('PKR');
   const [holdDays, setHoldDays] = useState(14);
   const [samplePostback, setSamplePostback] = useState<string | null>(null);
 
@@ -96,7 +96,7 @@ export function NetworksPage() {
     setCustomPostbackUrl('');
     setAllowDuplicates(false);
     setPayoutType('CPA');
-    setCurrency('USD');
+    setCurrency('PKR');
     setHoldDays(14);
     setSamplePostback(null);
     setDrawerOpen(true);

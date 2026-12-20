@@ -42,7 +42,7 @@ const createOperatorSchema = z.object({
   ownerPassword: z.string().min(8).optional(),
   planId: z.string().uuid(),
   status: z.enum(['trial', 'active']).default('active'),
-  currency: z.string().length(3).default('USD'),
+  currency: z.string().length(3).default('PKR'),
   defaultTimezone: z.string().min(2).max(80).default('America/New_York'),
 });
 
@@ -56,7 +56,7 @@ const patchOperatorSchema = z.object({
 const planSchema = z.object({
   name: z.string().min(2).max(60),
   priceMinor: z.number().int().min(0),
-  currency: z.string().length(3).default('USD'),
+  currency: z.string().length(3).default('PKR'),
   monthlyClickQuota: z.number().int().min(1000),
   domainLimit: z.number().int().min(1).nullable().optional(),
   publisherLimit: z.number().int().min(1).nullable().optional(),
@@ -194,7 +194,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
           planId: a.plan_id,
           planName: a.plan_name ?? 'Unassigned',
           mrrMinor: priceMinor,
-          currency: a.currency ?? 'USD',
+          currency: a.currency ?? 'PKR',
           monthlyClicks,
           monthlyClickQuota: quota,
           quotaPct,
@@ -548,7 +548,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         .object({
           invoiceId: z.string().uuid().optional(),
           amountMinor: z.number().int().positive(),
-          currency: z.string().length(3).default('USD'),
+          currency: z.string().length(3).default('PKR'),
           method: z.enum(['bank_transfer', 'stripe', 'manual']).default('bank_transfer'),
           reference: z.string().max(120).optional(),
           notes: z.string().max(300).optional(),
@@ -954,7 +954,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         plan: {
           name: a.plan_name ?? 'Custom',
           priceMinor: Number(a.price_minor ?? 0),
-          currency: a.currency ?? 'USD',
+          currency: a.currency ?? 'PKR',
           monthlyClickQuota: quota,
           monthlyClicks,
           quotaPct,

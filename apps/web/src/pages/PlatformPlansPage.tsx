@@ -63,6 +63,23 @@ export function PlatformPlansPage() {
     await load();
   };
 
+  const editPrice = async (p: PlanRow) => {
+    const currentMajor = Math.round(p.price_minor / 100);
+    const input = window.prompt(`New monthly price for "${p.name}" (${p.currency || 'PKR'}):`, String(currentMajor));
+    if (input === null) return;
+    const parsed = Number(input);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      showToast({ message: 'Enter a valid non-negative price', tone: 'error' });
+      return;
+    }
+    await apiRequest(`/platform/plans/${p.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ priceMinor: Math.round(parsed * 100), currency: p.currency || 'PKR' }),
+    });
+    showToast({ message: 'Plan price updated', tone: 'success' });
+    await load();
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -88,7 +105,7 @@ export function PlatformPlansPage() {
             required
             value={priceMinor}
             onChange={(e) => setPriceMinor(Number(e.target.value))}
-            placeholder="Price (cents)"
+            placeholder="Price in paisa (e.g. 500000 = PKR 5,000)"
             className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
           />
           <input
@@ -130,7 +147,9 @@ export function PlatformPlansPage() {
           <Card key={p.id}>
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-headline text-headline-md">{p.name}</h3>
-              <span className="font-mono font-semibold">${(p.price_minor / 100).toFixed(0)}/mo</span>
+              <span className="font-mono font-semibold">
+                {new Intl.NumberFormat('en-US', { style: 'currency', currency: p.currency || 'PKR' }).format(p.price_minor / 100)}/mo
+              </span>
             </div>
             <ul className="text-body-sm space-y-1 text-surface-variant mb-4">
               <li>Clicks/mo: {p.monthly_click_quota.toLocaleString()}</li>
@@ -139,9 +158,14 @@ export function PlatformPlansPage() {
               <li>AI Assistant: {p.ai_assistant}</li>
               <li>Quota mode: {p.quota_behavior}</li>
             </ul>
-            <Button variant="secondary" size="sm" onClick={() => void toggleBehavior(p)}>
-              Switch to {p.quota_behavior === 'stop' ? 'soft-warn' : 'hard-stop'}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => void editPrice(p)}>
+                Edit price
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => void toggleBehavior(p)}>
+                Switch to {p.quota_behavior === 'stop' ? 'soft-warn' : 'hard-stop'}
+              </Button>
+            </div>
           </Card>
         ))}
       </div>

@@ -79,13 +79,13 @@ export function PartnerReportsPage() {
       accessorKey: 'epcMinor',
       header: 'EPC',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.epcMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.epcMinor, 'PKR'),
     },
     {
       accessorKey: 'earningsMinor',
       header: 'Earnings',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.earningsMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.earningsMinor, 'PKR'),
     },
   ];
 
@@ -138,8 +138,8 @@ export function PartnerReportsPage() {
                 clicks: totals.clicks,
                 conversions: totals.conversions,
                 cr: `${totals.cr.toFixed(2)}%`,
-                epcMinor: formatMoney(totals.epcMinor, 'USD'),
-                earningsMinor: formatMoney(totals.earningsMinor, 'USD'),
+                epcMinor: formatMoney(totals.epcMinor, 'PKR'),
+                earningsMinor: formatMoney(totals.earningsMinor, 'PKR'),
               }
             : undefined
         }

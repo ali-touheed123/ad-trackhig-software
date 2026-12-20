@@ -141,19 +141,19 @@ export function ReportsPage() {
       accessorKey: 'revenueMinor',
       header: 'Revenue',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.revenueMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.revenueMinor, 'PKR'),
     },
     {
       accessorKey: 'payoutMinor',
       header: 'Payout',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.payoutMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.payoutMinor, 'PKR'),
     },
     {
       accessorKey: 'profitMinor',
       header: 'Profit',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.profitMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.profitMinor, 'PKR'),
     },
   ];
 
@@ -270,9 +270,9 @@ export function ReportsPage() {
                 uniqueClicks: totals.uniqueClicks,
                 conversions: totals.conversions,
                 cr: `${totals.cr.toFixed(2)}%`,
-                revenueMinor: formatMoney(totals.revenueMinor, 'USD'),
-                payoutMinor: formatMoney(totals.payoutMinor, 'USD'),
-                profitMinor: formatMoney(totals.profitMinor, 'USD'),
+                revenueMinor: formatMoney(totals.revenueMinor, 'PKR'),
+                payoutMinor: formatMoney(totals.payoutMinor, 'PKR'),
+                profitMinor: formatMoney(totals.profitMinor, 'PKR'),
               }
             : undefined
         }

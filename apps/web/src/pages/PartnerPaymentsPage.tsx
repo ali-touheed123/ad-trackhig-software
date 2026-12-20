@@ -76,7 +76,7 @@ export function PartnerPaymentsPage() {
         <div>
           <h1 className="font-headline text-headline-lg text-surface-on-surface">Payments</h1>
           <p className="font-body text-body-sm text-surface-variant">
-            Minimum payout: {formatMoney(data.minPayoutMinor, 'USD')} · Cycle: {data.payoutCycle}
+            Minimum payout: {formatMoney(data.minPayoutMinor, 'PKR')} · Cycle: {data.payoutCycle}
           </p>
         </div>
         <Button disabled={!canRequest} onClick={handleRequestPayout}>
@@ -85,9 +85,9 @@ export function PartnerPaymentsPage() {
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
-        <KpiCard variant="hero" label="Available" value={formatMoney(data.availableMinor, 'USD')} icon="account_balance_wallet" />
-        <KpiCard label="Pending review" value={formatMoney(data.pendingReviewMinor, 'USD')} accent="amber" icon="hourglass_top" />
-        <KpiCard label="Total paid" value={formatMoney(data.totalPaidMinor, 'USD')} accent="teal" icon="check_circle" />
+        <KpiCard variant="hero" label="Available" value={formatMoney(data.availableMinor, 'PKR')} icon="account_balance_wallet" />
+        <KpiCard label="Pending review" value={formatMoney(data.pendingReviewMinor, 'PKR')} accent="amber" icon="hourglass_top" />
+        <KpiCard label="Total paid" value={formatMoney(data.totalPaidMinor, 'PKR')} accent="teal" icon="check_circle" />
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">

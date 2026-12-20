@@ -115,7 +115,7 @@ export function LanguageTimezoneTab() {
   const { showToast } = useToast();
   const { setDirection } = useDirection();
   const [defaultTimezone, setDefaultTimezone] = useState('America/New_York');
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('PKR');
   const [defaultLanguage, setDefaultLanguage] = useState<'en' | 'ur'>('en');
   const [currencyLocked, setCurrencyLocked] = useState(false);
 

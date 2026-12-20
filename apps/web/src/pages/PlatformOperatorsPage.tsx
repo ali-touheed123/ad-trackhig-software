@@ -30,9 +30,10 @@ interface PlanRow {
   id: string;
   name: string;
   price_minor: number;
+  currency?: string;
 }
 
-function formatMoney(minor: number, currency = 'USD') {
+function formatMoney(minor: number, currency = 'PKR') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(minor / 100);
 }
 
@@ -169,7 +170,7 @@ export function PlatformOperatorsPage() {
             >
               {plans.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({formatMoney(p.price_minor)}/mo)
+                  {p.name} ({formatMoney(p.price_minor, p.currency ?? 'PKR')}/mo)
                 </option>
               ))}
             </select>

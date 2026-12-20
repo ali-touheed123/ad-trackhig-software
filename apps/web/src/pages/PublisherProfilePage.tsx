@@ -86,7 +86,7 @@ export function PublisherProfilePage() {
         <KpiCard label="7d Clicks" value={data.stats7d.clicks.toLocaleString()} accent="blue" icon="ads_click" />
         <KpiCard label="7d Conversions" value={data.stats7d.conversions.toLocaleString()} accent="teal" icon="check_circle" />
         <KpiCard label="7d CR" value={`${data.stats7d.cr.toFixed(2)}%`} accent="violet" icon="percent" />
-        <KpiCard label="Ledger Balance" value={formatMoney(data.balanceMinor, 'USD')} accent="primary" icon="account_balance_wallet" />
+        <KpiCard label="Ledger Balance" value={formatMoney(data.balanceMinor, 'PKR')} accent="primary" icon="account_balance_wallet" />
       </section>
 
       <Tabs
@@ -148,9 +148,9 @@ export function PublisherProfilePage() {
                   {r.offers?.name}
                 </span>
                 <span className="font-mono text-mono-xs tabular-nums">
-                  Default: {formatMoney(r.offers?.payout_minor ?? 0, r.offers?.currency ?? 'USD')} · Custom:{' '}
+                  Default: {formatMoney(r.offers?.payout_minor ?? 0, r.offers?.currency ?? 'PKR')} · Custom:{' '}
                   {r.payout_override_minor !== null
-                    ? formatMoney(r.payout_override_minor, r.offers?.currency ?? 'USD')
+                    ? formatMoney(r.payout_override_minor, r.offers?.currency ?? 'PKR')
                     : '—'}
                 </span>
               </div>

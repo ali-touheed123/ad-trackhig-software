@@ -81,10 +81,10 @@ export function PartnerHomePage() {
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-        <KpiCard variant="hero" label="Today" value={formatMoney(data.earnings.todayMinor, 'USD')} icon="today" />
-        <KpiCard label="This month" value={formatMoney(data.earnings.thisMonthMinor, 'USD')} accent="primary" icon="calendar_month" />
-        <KpiCard label="Pending" value={formatMoney(data.earnings.pendingMinor, 'USD')} accent="amber" icon="hourglass_top" />
-        <KpiCard label="Paid" value={formatMoney(data.earnings.paidMinor, 'USD')} accent="teal" icon="check_circle" />
+        <KpiCard variant="hero" label="Today" value={formatMoney(data.earnings.todayMinor, 'PKR')} icon="today" />
+        <KpiCard label="This month" value={formatMoney(data.earnings.thisMonthMinor, 'PKR')} accent="primary" icon="calendar_month" />
+        <KpiCard label="Pending" value={formatMoney(data.earnings.pendingMinor, 'PKR')} accent="amber" icon="hourglass_top" />
+        <KpiCard label="Paid" value={formatMoney(data.earnings.paidMinor, 'PKR')} accent="teal" icon="check_circle" />
       </section>
 
       <LineChartCard

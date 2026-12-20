@@ -156,13 +156,13 @@ export function FinancePage() {
       accessorKey: 'pendingMinor',
       header: 'Pending Hold',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.pendingMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.pendingMinor, 'PKR'),
     },
     {
       accessorKey: 'availableMinor',
       header: 'Available',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.availableMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.availableMinor, 'PKR'),
     },
   ];
 
@@ -295,20 +295,20 @@ export function FinancePage() {
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
         <KpiCard
           label="Total owed to publishers"
-          value={formatMoney(summary.totalOwedMinor, 'USD')}
+          value={formatMoney(summary.totalOwedMinor, 'PKR')}
           accent="primary"
           icon="account_balance_wallet"
         />
         <KpiCard
           label="Paid this month"
-          value={formatMoney(summary.paidThisMonthMinor, 'USD')}
+          value={formatMoney(summary.paidThisMonthMinor, 'PKR')}
           delta={`${summary.paidDeltaPct >= 0 ? '+' : ''}${summary.paidDeltaPct}% vs last mo`}
           accent="teal"
           icon="payments"
         />
         <KpiCard
           label="Received this month"
-          value={formatMoney(summary.receivedThisMonthMinor, 'USD')}
+          value={formatMoney(summary.receivedThisMonthMinor, 'PKR')}
           accent="blue"
           icon="receipt_long"
         />

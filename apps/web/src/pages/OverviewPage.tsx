@@ -182,16 +182,16 @@ export function OverviewPage() {
             />
             <KpiCard
               label="Revenue"
-              value={formatMoney(data.kpis.revenueMinor, 'USD')}
-              comparison={`vs ${formatMoney(data.previousKpis?.revenueMinor ?? 0, 'USD')}`}
+              value={formatMoney(data.kpis.revenueMinor, 'PKR')}
+              comparison={`vs ${formatMoney(data.previousKpis?.revenueMinor ?? 0, 'PKR')}`}
               delta={fmtDelta(data.deltas?.revenueMinor)}
               accent="primary"
               icon="payments"
             />
             <KpiCard
               label="Payout"
-              value={formatMoney(data.kpis.payoutMinor, 'USD')}
-              comparison={`vs ${formatMoney(data.previousKpis?.payoutMinor ?? 0, 'USD')}`}
+              value={formatMoney(data.kpis.payoutMinor, 'PKR')}
+              comparison={`vs ${formatMoney(data.previousKpis?.payoutMinor ?? 0, 'PKR')}`}
               delta={fmtDelta(data.deltas?.payoutMinor)}
               accent="amber"
               icon="account_balance_wallet"
@@ -199,8 +199,8 @@ export function OverviewPage() {
             <KpiCard
               variant="hero"
               label={`Profit (${data.kpis.marginPct.toFixed(1)}%)`}
-              value={formatMoney(data.kpis.profitMinor, 'USD')}
-              comparison={`vs ${formatMoney(data.previousKpis?.profitMinor ?? 0, 'USD')}`}
+              value={formatMoney(data.kpis.profitMinor, 'PKR')}
+              comparison={`vs ${formatMoney(data.previousKpis?.profitMinor ?? 0, 'PKR')}`}
               delta={fmtDelta(data.deltas?.profitMinor)}
               icon="trending_up"
             />
@@ -245,7 +245,7 @@ export function OverviewPage() {
                     <div key={o.offerId} className="py-2 flex items-center justify-between gap-2">
                       <span className="truncate font-label text-surface-on-surface">{o.name}</span>
                       <span className="font-mono text-mono-xs tabular-nums shrink-0">
-                        {o.clicks.toLocaleString()} clk · {formatMoney(o.revenueMinor, 'USD')}
+                        {o.clicks.toLocaleString()} clk · {formatMoney(o.revenueMinor, 'PKR')}
                       </span>
                     </div>
                   ))
@@ -262,7 +262,7 @@ export function OverviewPage() {
                     <div key={p.publisherId} className="py-2 flex items-center justify-between gap-2">
                       <span className="truncate font-label text-surface-on-surface">{p.name}</span>
                       <span className="font-mono text-mono-xs tabular-nums shrink-0">
-                        {p.clicks.toLocaleString()} clk · {formatMoney(p.payoutMinor, 'USD')}
+                        {p.clicks.toLocaleString()} clk · {formatMoney(p.payoutMinor, 'PKR')}
                       </span>
                     </div>
                   ))

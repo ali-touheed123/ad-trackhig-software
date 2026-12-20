@@ -215,7 +215,7 @@ export function PublishersPage() {
       accessorKey: 'balanceMinor',
       header: 'Balance',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.balanceMinor, 'USD'),
+      cell: ({ row }) => formatMoney(row.original.balanceMinor, 'PKR'),
     },
     {
       accessorKey: 'online',

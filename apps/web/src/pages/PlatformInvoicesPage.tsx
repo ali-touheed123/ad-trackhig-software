@@ -120,7 +120,9 @@ export function PlatformInvoicesPage() {
                   <td className="py-3 font-mono">{inv.display_code}</td>
                   <td className="py-3">{inv.account_name}</td>
                   <td className="py-3 text-xs">{inv.period_start} → {inv.period_end}</td>
-                  <td className="py-3 font-mono">${(inv.amount_minor / 100).toFixed(2)}</td>
+                  <td className="py-3 font-mono">
+                    {new Intl.NumberFormat('en-US', { style: 'currency', currency: inv.currency || 'PKR' }).format(inv.amount_minor / 100)}
+                  </td>
                   <td className="py-3">
                     <StatusPill
                       status={inv.status === 'paid' ? 'active' : inv.status === 'overdue' ? 'error' : 'pending'}
