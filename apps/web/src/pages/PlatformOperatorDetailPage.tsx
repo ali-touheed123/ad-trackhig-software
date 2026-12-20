@@ -35,7 +35,7 @@ export function PlatformOperatorDetailPage() {
   const [invoices, setInvoices] = useState<Array<Record<string, unknown>>>([]);
   const [payments, setPayments] = useState<Array<Record<string, unknown>>>([]);
   const [suspendReason, setSuspendReason] = useState('');
-  const [payAmount, setPayAmount] = useState('9900');
+  const [payAmount, setPayAmount] = useState('5000');
   const [payRef, setPayRef] = useState('');
 
   const load = async () => {
@@ -98,10 +98,16 @@ export function PlatformOperatorDetailPage() {
 
   const handleRecordPayment = async (e: FormEvent) => {
     e.preventDefault();
+    const pkr = Number(payAmount);
+    if (!Number.isFinite(pkr) || pkr <= 0) {
+      showToast({ message: 'Enter a valid amount in PKR', tone: 'error' });
+      return;
+    }
     await apiRequest(`/platform/operators/${id}/payments`, {
       method: 'POST',
       body: JSON.stringify({
-        amountMinor: Number(payAmount),
+        amountMinor: Math.round(pkr * 100),
+        currency: 'PKR',
         method: 'bank_transfer',
         reference: payRef,
       }),
@@ -219,7 +225,7 @@ export function PlatformOperatorDetailPage() {
                 <div key={String(inv.id)} className="py-2 flex justify-between">
                   <span className="font-mono">{String(inv.display_code)}</span>
                   <span>
-                    ${(Number(inv.amount_minor) / 100).toFixed(2)} · {String(inv.status)}
+                    PKR {(Number(inv.amount_minor) / 100).toLocaleString()} · {String(inv.status)}
                   </span>
                 </div>
               ))
@@ -229,30 +235,37 @@ export function PlatformOperatorDetailPage() {
 
         <Card>
           <h2 className="font-headline text-headline-md mb-3">Payments Received (Bank / Manual)</h2>
-          <form onSubmit={handleRecordPayment} className="flex gap-2 mb-4">
-            <input
-              type="number"
-              required
-              value={payAmount}
-              onChange={(e) => setPayAmount(e.target.value)}
-              placeholder="Amount minor"
-              className="w-32 rounded-md border border-outline-variant bg-surface text-surface-on-surface px-2 py-1.5 text-body-sm"
-            />
-            <input
-              type="text"
-              required
-              value={payRef}
-              onChange={(e) => setPayRef(e.target.value)}
-              placeholder="Bank transfer ref"
-              className="flex-1 rounded-md border border-outline-variant bg-surface text-surface-on-surface px-2 py-1.5 text-body-sm"
-            />
+          <form onSubmit={handleRecordPayment} className="grid grid-cols-1 sm:grid-cols-[130px_1fr_auto] gap-2 items-end mb-4">
+            <div>
+              <label className="block text-label-sm text-surface-variant mb-1">Amount (PKR)</label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={payAmount}
+                onChange={(e) => setPayAmount(e.target.value)}
+                placeholder="e.g. 5000"
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-2 py-1.5 text-body-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-label-sm text-surface-variant mb-1">Reference</label>
+              <input
+                type="text"
+                required
+                value={payRef}
+                onChange={(e) => setPayRef(e.target.value)}
+                placeholder="Bank / JazzCash / USDT ref"
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-2 py-1.5 text-body-sm"
+              />
+            </div>
             <Button type="submit" size="sm">Record</Button>
           </form>
           <div className="divide-y divide-outline-variant text-body-sm">
             {payments.map((p) => (
               <div key={String(p.id)} className="py-2 flex justify-between">
                 <span>{String(p.method)} · {String(p.reference ?? '—')}</span>
-                <span className="font-mono">${(Number(p.amount_minor) / 100).toFixed(2)}</span>
+                <span className="font-mono">PKR {(Number(p.amount_minor) / 100).toLocaleString()}</span>
               </div>
             ))}
           </div>

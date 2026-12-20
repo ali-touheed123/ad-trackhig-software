@@ -130,51 +130,70 @@ export function PlatformOperatorsPage() {
 
       {showNew && (
         <Card>
-          <h2 className="font-headline text-headline-md mb-3">Provision New Operator</h2>
-          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <input
-              type="text"
-              required
-              placeholder="Company / Workspace name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Owner full name"
-              value={ownerName}
-              onChange={(e) => setOwnerName(e.target.value)}
-              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
-            />
-            <input
-              type="email"
-              required
-              placeholder="owner@operator.com"
-              value={ownerEmail}
-              onChange={(e) => setOwnerEmail(e.target.value)}
-              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
-            />
-            <input
-              type="password"
-              placeholder="Initial password (optional)"
-              value={ownerPassword}
-              onChange={(e) => setOwnerPassword(e.target.value)}
-              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
-            />
-            <select
-              value={planId}
-              onChange={(e) => setPlanId(e.target.value)}
-              className="rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
-            >
-              {plans.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({formatMoney(p.price_minor, p.currency ?? 'PKR')}/mo)
-                </option>
-              ))}
-            </select>
-            <Button type="submit">Create operator</Button>
+          <h2 className="font-headline text-headline-md mb-4">Add New Client / Operator</h2>
+          <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-label-md text-surface-on-surface mb-1">Company / Agency Name</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Alpha CPA Network"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-label-md text-surface-on-surface mb-1">Owner Full Name</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Ahmed Khan"
+                value={ownerName}
+                onChange={(e) => setOwnerName(e.target.value)}
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-label-md text-surface-on-surface mb-1">Owner Login Email</label>
+              <input
+                type="email"
+                required
+                placeholder="owner@agency.com"
+                value={ownerEmail}
+                onChange={(e) => setOwnerEmail(e.target.value)}
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-label-md text-surface-on-surface mb-1">
+                Initial Password <span className="text-surface-variant font-normal">(min 8 chars, optional)</span>
+              </label>
+              <input
+                type="password"
+                placeholder="Set login password"
+                value={ownerPassword}
+                onChange={(e) => setOwnerPassword(e.target.value)}
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-label-md text-surface-on-surface mb-1">Subscription Plan</label>
+              <select
+                value={planId}
+                onChange={(e) => setPlanId(e.target.value)}
+                className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
+              >
+                {plans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({formatMoney(p.price_minor, p.currency ?? 'PKR')}/mo)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end">
+              <Button type="submit">Create operator</Button>
+            </div>
           </form>
         </Card>
       )}
