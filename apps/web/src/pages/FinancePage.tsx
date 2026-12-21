@@ -30,6 +30,11 @@ interface PayoutRequestRow {
   currency: string;
   method: string;
   status: 'requested' | 'approved' | 'paid' | 'rejected';
+  tid?: string;
+  sender_bank_name?: string;
+  receiver_bank_name?: string;
+  sender_account_no?: string;
+  receiver_account_no?: string;
   created_at: string;
   publishers?: { display_code: string; name: string } | null;
 }
@@ -49,6 +54,11 @@ interface PaymentRow {
   direction: string;
   method: string;
   reference: string;
+  tid?: string;
+  sender_bank_name?: string;
+  receiver_bank_name?: string;
+  sender_account_no?: string;
+  receiver_account_no?: string;
   amount_minor: number;
   currency: string;
   at: string;
@@ -78,6 +88,15 @@ export function FinancePage() {
   const [invOpen, setInvOpen] = useState(false);
   const [invPeriod, setInvPeriod] = useState('Dec 2026');
   const [invAmount, setInvAmount] = useState('100000');
+
+  const [bankTarget, setBankTarget] = useState<
+    { kind: 'payout_request'; row: PayoutRequestRow } | { kind: 'invoice'; row: InvoiceRow } | null
+  >(null);
+  const [bankTid, setBankTid] = useState('');
+  const [senderBankName, setSenderBankName] = useState('');
+  const [receiverBankName, setReceiverBankName] = useState('');
+  const [senderAccountNo, setSenderAccountNo] = useState('');
+  const [receiverAccountNo, setReceiverAccountNo] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -168,12 +187,17 @@ export function FinancePage() {
 
   const reqCols: ColumnDef<PayoutRequestRow>[] = [
     { id: 'pub', header: 'Publisher', cell: ({ row }) => row.original.publishers?.name ?? '—' },
+    { accessorKey: 'tid', header: 'TID', cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.tid || '—'}</span> },
     { accessorKey: 'method', header: 'Method' },
+    { accessorKey: 'sender_bank_name', header: 'Your Bank Name', cell: ({ row }) => row.original.sender_bank_name || '—' },
+    { accessorKey: 'receiver_bank_name', header: 'Receiver Bank Name', cell: ({ row }) => row.original.receiver_bank_name || '—' },
+    { accessorKey: 'sender_account_no', header: 'Your Account No', cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.sender_account_no || '—'}</span> },
+    { accessorKey: 'receiver_account_no', header: 'Receiver Account No', cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.receiver_account_no || '—'}</span> },
     {
       accessorKey: 'amount_minor',
       header: 'Amount',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.amount_minor, row.original.currency),
+      cell: ({ row }) => formatMoney(row.original.amount_minor, row.original.currency || 'PKR'),
     },
     {
       accessorKey: 'status',
@@ -189,33 +213,36 @@ export function FinancePage() {
       id: 'actions',
       header: '',
       cell: ({ row }) =>
-        row.original.status === 'requested' && (
+        (row.original.status === 'requested' || row.original.status === 'approved') && (
           <div className="flex justify-end gap-1">
             <Button
               size="sm"
-              onClick={async () => {
-                await apiRequest(`/finance/payout-requests/${row.original.id}/approve`, {
-                  method: 'POST',
-                  body: JSON.stringify({}),
-                });
-                await load();
+              onClick={() => {
+                setBankTarget({ kind: 'payout_request', row: row.original });
+                setBankTid(row.original.tid ?? '');
+                setSenderBankName(row.original.sender_bank_name ?? '');
+                setReceiverBankName(row.original.receiver_bank_name ?? '');
+                setSenderAccountNo(row.original.sender_account_no ?? '');
+                setReceiverAccountNo(row.original.receiver_account_no ?? '');
               }}
             >
-              Approve
+              {row.original.status === 'approved' ? 'Mark paid' : 'Approve / Pay'}
             </Button>
-            <Button
-              size="sm"
-              variant="danger"
-              onClick={async () => {
-                await apiRequest(`/finance/payout-requests/${row.original.id}/reject`, {
-                  method: 'POST',
-                  body: JSON.stringify({ reason: 'Rejected by finance' }),
-                });
-                await load();
-              }}
-            >
-              Reject
-            </Button>
+            {row.original.status === 'requested' && (
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={async () => {
+                  await apiRequest(`/finance/payout-requests/${row.original.id}/reject`, {
+                    method: 'POST',
+                    body: JSON.stringify({ reason: 'Rejected by finance' }),
+                  });
+                  await load();
+                }}
+              >
+                Reject
+              </Button>
+            )}
           </div>
         ),
     },
@@ -245,12 +272,13 @@ export function FinancePage() {
           <Button
             size="sm"
             variant="secondary"
-            onClick={async () => {
-              await apiRequest(`/finance/invoices/${row.original.id}/mark-paid`, {
-                method: 'POST',
-                body: JSON.stringify({}),
-              });
-              await load();
+            onClick={() => {
+              setBankTarget({ kind: 'invoice', row: row.original });
+              setBankTid('');
+              setSenderBankName('');
+              setReceiverBankName('');
+              setSenderAccountNo('');
+              setReceiverAccountNo('');
             }}
           >
             Mark paid
@@ -260,13 +288,17 @@ export function FinancePage() {
   ];
 
   const payCols: ColumnDef<PaymentRow>[] = [
-    { accessorKey: 'reference', header: 'Reference' },
+    { accessorKey: 'tid', header: 'TID', cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.tid || row.original.reference || '—'}</span> },
     { accessorKey: 'method', header: 'Method' },
+    { accessorKey: 'sender_bank_name', header: 'Your Bank Name', cell: ({ row }) => row.original.sender_bank_name || '—' },
+    { accessorKey: 'receiver_bank_name', header: 'Receiver Bank Name', cell: ({ row }) => row.original.receiver_bank_name || '—' },
+    { accessorKey: 'sender_account_no', header: 'Your Account No', cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.sender_account_no || '—'}</span> },
+    { accessorKey: 'receiver_account_no', header: 'Receiver Account No', cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.receiver_account_no || '—'}</span> },
     {
       accessorKey: 'amount_minor',
       header: 'Amount',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.amount_minor, row.original.currency),
+      cell: ({ row }) => formatMoney(row.original.amount_minor, row.original.currency || 'PKR'),
     },
     {
       accessorKey: 'at',
@@ -383,6 +415,75 @@ export function FinancePage() {
             className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-body text-body-sm"
           />
           <Button type="submit">Record adjustment</Button>
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(bankTarget)} onClose={() => setBankTarget(null)} title="Bank Transfer & TID Details">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!bankTarget) return;
+            const payload = {
+              tid: bankTid,
+              senderBankName,
+              receiverBankName,
+              senderAccountNo,
+              receiverAccountNo,
+              markPaid: true,
+            };
+            if (bankTarget.kind === 'payout_request') {
+              await apiRequest(`/finance/payout-requests/${bankTarget.row.id}/approve`, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+              });
+            } else {
+              await apiRequest(`/finance/invoices/${bankTarget.row.id}/mark-paid`, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+              });
+            }
+            setBankTarget(null);
+            showToast({ message: 'Payment details saved', tone: 'success' });
+            await load();
+          }}
+          className="flex flex-col gap-gutter-md"
+        >
+          <input
+            type="text"
+            value={bankTid}
+            onChange={(e) => setBankTid(e.target.value)}
+            placeholder="TID / Transaction Reference"
+            className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-mono text-mono-sm"
+          />
+          <input
+            type="text"
+            value={senderBankName}
+            onChange={(e) => setSenderBankName(e.target.value)}
+            placeholder="Your Bank Name"
+            className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-body text-body-sm"
+          />
+          <input
+            type="text"
+            value={senderAccountNo}
+            onChange={(e) => setSenderAccountNo(e.target.value)}
+            placeholder="Your Account No"
+            className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-mono text-mono-sm"
+          />
+          <input
+            type="text"
+            value={receiverBankName}
+            onChange={(e) => setReceiverBankName(e.target.value)}
+            placeholder="Receiver Bank Name"
+            className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-body text-body-sm"
+          />
+          <input
+            type="text"
+            value={receiverAccountNo}
+            onChange={(e) => setReceiverAccountNo(e.target.value)}
+            placeholder="Receiver Account No"
+            className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-mono text-mono-sm"
+          />
+          <Button type="submit">Confirm &amp; Mark Paid</Button>
         </form>
       </Modal>
 

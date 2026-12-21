@@ -139,12 +139,32 @@ export async function financeRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const auth = req.auth!;
       const { id } = req.params as { id: string };
+      const body = (req.body ?? {}) as {
+        tid?: string;
+        senderBankName?: string;
+        receiverBankName?: string;
+        senderAccountNo?: string;
+        receiverAccountNo?: string;
+        markPaid?: boolean;
+      };
+      const patch: Record<string, unknown> = {
+        status: body.markPaid ? 'paid' : 'approved',
+      };
+      if (body.tid !== undefined) {
+        patch.tid = body.tid.trim();
+        patch.reference = body.tid.trim();
+      }
+      if (body.senderBankName !== undefined) patch.sender_bank_name = body.senderBankName.trim();
+      if (body.receiverBankName !== undefined) patch.receiver_bank_name = body.receiverBankName.trim();
+      if (body.senderAccountNo !== undefined) patch.sender_account_no = body.senderAccountNo.trim();
+      if (body.receiverAccountNo !== undefined) patch.receiver_account_no = body.receiverAccountNo.trim();
+
       const { data, error } = await supabaseAdmin
         .from('payout_requests')
-        .update({ status: 'approved' })
+        .update(patch)
         .eq('account_id', auth.accountId!)
         .eq('id', id)
-        .eq('status', 'requested')
+        .in('status', ['requested', 'approved'])
         .select('*')
         .maybeSingle();
       if (error || !data) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Pending request not found' } });
@@ -407,6 +427,13 @@ export async function financeRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const auth = req.auth!;
       const { id } = req.params as { id: string };
+      const body = (req.body ?? {}) as {
+        tid?: string;
+        senderBankName?: string;
+        receiverBankName?: string;
+        senderAccountNo?: string;
+        receiverAccountNo?: string;
+      };
       const { data: inv } = await supabaseAdmin
         .from('invoices')
         .update({ status: 'paid', paid_at: new Date().toISOString() })
@@ -422,6 +449,11 @@ export async function financeRoutes(app: FastifyInstance) {
         direction: 'received',
         method: 'wire',
         reference: inv.number,
+        tid: body.tid?.trim() ?? '',
+        sender_bank_name: body.senderBankName?.trim() ?? '',
+        receiver_bank_name: body.receiverBankName?.trim() ?? '',
+        sender_account_no: body.senderAccountNo?.trim() ?? '',
+        receiver_account_no: body.receiverAccountNo?.trim() ?? '',
         amount_minor: inv.amount_minor,
         currency: inv.currency,
       });

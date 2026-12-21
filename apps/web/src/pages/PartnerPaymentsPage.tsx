@@ -9,8 +9,17 @@ interface PartnerBalanceResponse {
   totalPaidMinor: number;
   minPayoutMinor: number;
   payoutCycle: string;
-  payoutMethod: { type: string; accountHolder: string; masked: string } | null;
-  history: Array<{ id: string; amount_minor: number; currency: string; method: string; status: string; created_at: string }>;
+  payoutMethod: { type: string; accountHolder: string; bankName?: string; masked: string } | null;
+  history: Array<{
+    id: string;
+    amount_minor: number;
+    currency: string;
+    method: string;
+    status: string;
+    tid?: string;
+    receiver_bank_name?: string;
+    created_at: string;
+  }>;
 }
 
 export function PartnerPaymentsPage() {
@@ -20,6 +29,7 @@ export function PartnerPaymentsPage() {
 
   const [type, setType] = useState<'ach' | 'wire' | 'paypal' | 'usdt_trc20'>('ach');
   const [accountHolder, setAccountHolder] = useState('');
+  const [bankName, setBankName] = useState('');
   const [destination, setDestination] = useState('');
   const [routingOrSwift, setRoutingOrSwift] = useState('');
 
@@ -42,7 +52,7 @@ export function PartnerPaymentsPage() {
     try {
       await apiRequest('/partner/payout-method', {
         method: 'PUT',
-        body: JSON.stringify({ type, accountHolder, destination, routingOrSwift }),
+        body: JSON.stringify({ type, accountHolder, bankName, destination, routingOrSwift }),
       });
       setDestination('');
       showToast({ message: 'Payout method saved & encrypted', tone: 'success' });
@@ -118,6 +128,15 @@ export function PartnerPaymentsPage() {
               placeholder="Account holder / Legal name"
               className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
             />
+            {(type === 'ach' || type === 'wire') && (
+              <input
+                type="text"
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                placeholder="Bank name (e.g. Meezan Bank, HBL)"
+                className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
+              />
+            )}
             <input
               type="text"
               required
@@ -148,6 +167,8 @@ export function PartnerPaymentsPage() {
                 <div key={h.id} className="py-2 flex items-center justify-between gap-2">
                   <span className="font-mono text-mono-xs">
                     {new Date(h.created_at).toLocaleDateString()} · {h.method.toUpperCase()}
+                    {h.receiver_bank_name ? ` · ${h.receiver_bank_name}` : ''}
+                    {h.tid ? ` · TID: ${h.tid}` : ''}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-mono-xs tabular-nums">

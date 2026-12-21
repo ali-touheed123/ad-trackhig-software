@@ -8,6 +8,7 @@ import { requireAuth, requirePermission } from '../middleware/auth.js';
 const payoutMethodSchema = z.object({
   type: z.enum(['ach', 'wire', 'paypal', 'usdt_trc20']),
   accountHolder: z.string().min(2).max(120),
+  bankName: z.string().max(120).optional().default(''),
   destination: z.string().min(4).max(200),
   routingOrSwift: z.string().max(40).optional(),
 });
@@ -62,6 +63,7 @@ export async function partnerFinanceRoutes(app: FastifyInstance) {
           ? {
               type: String(pm.type),
               accountHolder: String(pm.accountHolder ?? ''),
+              bankName: String(pm.bankName ?? ''),
               masked: String(pm.masked ?? '••••'),
             }
           : null,
@@ -101,6 +103,7 @@ export async function partnerFinanceRoutes(app: FastifyInstance) {
           payout_method: {
             type: parsed.data.type,
             accountHolder: parsed.data.accountHolder,
+            bankName: parsed.data.bankName ?? '',
             masked,
             encrypted,
           },
@@ -112,6 +115,7 @@ export async function partnerFinanceRoutes(app: FastifyInstance) {
         payoutMethod: {
           type: parsed.data.type,
           accountHolder: parsed.data.accountHolder,
+          bankName: parsed.data.bankName ?? '',
           masked,
         },
       };
@@ -166,10 +170,25 @@ export async function partnerFinanceRoutes(app: FastifyInstance) {
           return reply.code(400).send({ error: { code: 'INSUFFICIENT_BALANCE', message: 'Amount exceeds available balance' } });
         }
 
+        const acctRes = await client.query(
+          `select currency from public.accounts where id = $1`,
+          [pub.account_id],
+        );
+        const currency = String(acctRes.rows[0]?.currency ?? 'PKR');
+
         const ins = await client.query(
-          `insert into public.payout_requests (account_id, publisher_id, amount_minor, currency, method, status)
-           values ($1, $2, $3, 'USD', $4, 'requested') returning *`,
-          [pub.account_id, pub.id, amount, String(pm.type)],
+          `insert into public.payout_requests
+             (account_id, publisher_id, amount_minor, currency, method, status, receiver_bank_name, receiver_account_no)
+           values ($1, $2, $3, $4, $5, 'requested', $6, $7) returning *`,
+          [
+            pub.account_id,
+            pub.id,
+            amount,
+            currency,
+            String(pm.type),
+            String(pm.bankName ?? ''),
+            String(pm.masked ?? ''),
+          ],
         );
 
         await client.query('COMMIT');

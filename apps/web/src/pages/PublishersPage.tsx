@@ -29,6 +29,7 @@ interface PublisherRow {
   status: 'active' | 'pending' | 'paused';
   balanceMinor: number;
   online: boolean;
+  last_active_at?: string | null;
   metrics: { clicks: number; conversions: number };
 }
 
@@ -50,7 +51,7 @@ export function PublishersPage() {
   const { refreshMe } = useAuth();
   const { showToast } = useToast();
 
-  const [tab, setTab] = useState<'all' | 'active' | 'pending' | 'paused' | 'applications'>('all');
+  const [tab, setTab] = useState<'all' | 'active' | 'pending' | 'paused' | 'activity' | 'applications'>('all');
   const [typeFilter, setTypeFilter] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -86,8 +87,8 @@ export function PublishersPage() {
       if (tab !== 'applications') {
         const params = new URLSearchParams({
           page: String(page),
-          pageSize: '25',
-          status: tab,
+          pageSize: tab === 'activity' ? '50' : '25',
+          status: tab === 'activity' ? 'all' : tab,
         });
         if (typeFilter) params.set('type', typeFilter);
         if (q) params.set('q', q);
@@ -251,6 +252,47 @@ export function PublishersPage() {
     },
   ];
 
+  const activityCols: ColumnDef<PublisherRow>[] = [
+    {
+      accessorKey: 'display_code',
+      header: 'Code',
+      cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.display_code}</span>,
+    },
+    {
+      accessorKey: 'name',
+      header: 'Publisher',
+      cell: ({ row }) => (
+        <Link to={`/app/publishers/${row.original.id}`} className="font-medium text-primary hover:underline">
+          {row.original.name}
+        </Link>
+      ),
+    },
+    { accessorKey: 'email', header: 'Email' },
+    {
+      accessorKey: 'type',
+      header: 'Type',
+      cell: ({ row }) => (
+        <Badge tone="neutral">{row.original.type === 'sub_publisher' ? 'Sub-publisher' : 'Publisher'}</Badge>
+      ),
+    },
+    {
+      accessorKey: 'last_active_at',
+      header: 'Last Activity',
+      cell: ({ row }) => (
+        <span className="font-mono text-mono-xs text-surface-variant">
+          {row.original.last_active_at ? new Date(row.original.last_active_at).toLocaleString() : 'Never'}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'online',
+      header: 'Status',
+      cell: ({ row }) => (
+        <StatusPill status={row.original.online ? 'active' : 'paused'} label={row.original.online ? 'Online' : 'Offline'} />
+      ),
+    },
+  ];
+
   const appCols: ColumnDef<ApplicationRow>[] = [
     {
       accessorKey: 'application_code',
@@ -300,6 +342,7 @@ export function PublishersPage() {
             { id: 'active', label: 'Active', count: tabCounts.active },
             { id: 'pending', label: 'Pending', count: tabCounts.pending },
             { id: 'paused', label: 'Paused', count: tabCounts.paused },
+            { id: 'activity', label: 'Activity', count: tabCounts.all },
             { id: 'applications', label: 'Applications', count: pendingAppCount },
           ]}
         />
@@ -336,6 +379,27 @@ export function PublishersPage() {
               icon="how_to_reg"
               title="No pending applications"
               description="Self-signups from /apply appear here for review."
+            />
+          }
+        />
+      ) : tab === 'activity' ? (
+        <DataTable
+          data={[...rows].sort((a, b) => {
+            const ta = a.last_active_at ? new Date(a.last_active_at).getTime() : 0;
+            const tb = b.last_active_at ? new Date(b.last_active_at).getTime() : 0;
+            return tb - ta;
+          })}
+          columns={activityCols}
+          page={page}
+          pageSize={50}
+          total={total}
+          onPageChange={setPage}
+          loading={loading}
+          emptyState={
+            <EmptyState
+              icon="history"
+              title="No publisher activity yet"
+              description="Last activity timestamps appear here once publishers log in."
             />
           }
         />
