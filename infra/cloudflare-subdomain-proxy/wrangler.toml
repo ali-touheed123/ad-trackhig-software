@@ -2,6 +2,10 @@ name = "hadicpa-subdomain-proxy"
 main = "worker.ts"
 compatibility_date = "2026-12-01"
 
+routes = [
+  { pattern = "*.hadicpanetwork.com/*", zone_name = "hadicpanetwork.com" }
+]
+
 [vars]
 UPSTREAM_ORIGIN = "https://ad-trackhig-software.vercel.app"
 ROOT_DOMAIN = "hadicpanetwork.com"
