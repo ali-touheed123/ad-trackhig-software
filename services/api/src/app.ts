@@ -35,7 +35,23 @@ export function createApp() {
 
   app.register(helmet, { contentSecurityPolicy: false });
   app.register(cors, {
-    origin: env.corsOrigin,
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      try {
+        const u = new URL(origin);
+        const h = u.hostname.toLowerCase();
+        const root = env.platformRootDomain;
+        const allowed =
+          origin === env.corsOrigin ||
+          h === root ||
+          h === `www.${root}` ||
+          (h.endsWith(`.${root}`) && !h.slice(0, -(root.length + 1)).includes('.')) ||
+          (env.nodeEnv !== 'production' && (h === 'localhost' || h === '127.0.0.1'));
+        return cb(null, allowed);
+      } catch {
+        return cb(null, false);
+      }
+    },
     credentials: true,
   });
   app.register(cookie);

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { writeAuditLog, enqueueMailOutbox } from '../db/scoped.js';
 import { env } from '../lib/env.js';
 import { createSupabaseUserClient, supabaseAdmin } from '../lib/supabase.js';
+import { resolveTenantFromRequest } from '../lib/tenantHost.js';
 import { generateBackupCodes, hashCode, parseUserAgent } from '../lib/ua.js';
 import { requireAuth, requireAuthAllowMfaPending } from '../middleware/auth.js';
 
@@ -58,6 +59,20 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
 
+    const tenantCtx = await resolveTenantFromRequest(req);
+    if (tenantCtx.mode === 'tenant') {
+      if (!tenantCtx.tenant || tenantCtx.tenant.deletedAt || !tenantCtx.tenant.subdomainEnabled) {
+        return reply.code(404).send({
+          error: { code: 'WORKSPACE_NOT_FOUND', message: 'Workspace not found or subdomain disabled' },
+        });
+      }
+      if (tenantCtx.tenant.status === 'suspended') {
+        return reply.code(403).send({
+          error: { code: 'ACCOUNT_SUSPENDED', message: 'Workspace is suspended' },
+        });
+      }
+    }
+
     const email = parsed.data.email.trim().toLowerCase();
     const client = createSupabaseUserClient();
     const { data, error } = await client.auth.signInWithPassword({
@@ -80,6 +95,19 @@ export async function authRoutes(app: FastifyInstance) {
     if (!userRow || userRow.status !== 'active') {
       return reply.code(401).send({
         error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+      });
+    }
+
+    if (
+      tenantCtx.mode === 'tenant' &&
+      tenantCtx.tenant &&
+      (userRow.role === 'platform_owner' || userRow.account_id !== tenantCtx.tenant.id)
+    ) {
+      return reply.code(403).send({
+        error: {
+          code: 'WRONG_WORKSPACE',
+          message: 'This account does not have access to this agency subdomain',
+        },
       });
     }
 
@@ -260,15 +288,17 @@ export async function authRoutes(app: FastifyInstance) {
         .maybeSingle();
 
       if (userRow) {
+        const tenantCtx = await resolveTenantFromRequest(req);
+        const originBase = tenantCtx.origin || env.corsOrigin;
         const userClient = createSupabaseUserClient();
         const { error: resetErr } = await userClient.auth.resetPasswordForEmail(email, {
-          redirectTo: `${env.corsOrigin}/forgot`,
+          redirectTo: `${originBase}/forgot`,
         });
         if (resetErr) {
           req.log.warn({ err: resetErr.message, userId: userRow.id }, 'Supabase resetPasswordForEmail failed');
         }
         const resetToken = crypto.randomBytes(24).toString('hex');
-        const link = `${env.corsOrigin}/accept-invite?token=${resetToken}`;
+        const link = `${originBase}/accept-invite?token=${resetToken}`;
         await enqueueMailOutbox({
           accountId: userRow.account_id,
           toEmail: userRow.email,

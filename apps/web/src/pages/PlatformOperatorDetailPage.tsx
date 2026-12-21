@@ -9,6 +9,8 @@ interface OperatorDetail {
   display_code: string;
   name: string;
   brand_name: string;
+  subdomain: string | null;
+  subdomain_enabled: boolean;
   status: string;
   suspended_reason: string | null;
   plan_id: string | null;
@@ -35,6 +37,7 @@ export function PlatformOperatorDetailPage() {
   const [invoices, setInvoices] = useState<Array<Record<string, unknown>>>([]);
   const [payments, setPayments] = useState<Array<Record<string, unknown>>>([]);
   const [suspendReason, setSuspendReason] = useState('');
+  const [editSubdomain, setEditSubdomain] = useState('');
   const [payAmount, setPayAmount] = useState('5000');
   const [payRef, setPayRef] = useState('');
 
@@ -49,6 +52,7 @@ export function PlatformOperatorDetailPage() {
       apiRequest<{ data: Array<{ id: string; name: string }> }>('/platform/plans'),
     ]);
     setOperator(detRes.operator);
+    setEditSubdomain(detRes.operator.subdomain ?? '');
     setInvoices(detRes.invoices);
     setPayments(detRes.payments);
     setPlans(plansRes.data);
@@ -65,6 +69,42 @@ export function PlatformOperatorDetailPage() {
     });
     showToast({ message: 'Operator plan updated', tone: 'success' });
     await load();
+  };
+
+  const handleSaveSubdomain = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiRequest(`/platform/operators/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ subdomain: editSubdomain.trim().toLowerCase() }),
+      });
+      showToast({ message: 'Subdomain updated', tone: 'success' });
+      await load();
+    } catch (err) {
+      showToast({ message: err instanceof Error ? err.message : 'Failed to update subdomain', tone: 'error' });
+    }
+  };
+
+  const handleToggleSubdomain = async () => {
+    if (!operator) return;
+    await apiRequest(`/platform/operators/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ subdomainEnabled: !operator.subdomain_enabled }),
+    });
+    showToast({
+      message: operator.subdomain_enabled ? 'Subdomain disabled' : 'Subdomain enabled',
+      tone: 'info',
+    });
+    await load();
+  };
+
+  const handleArchiveOperator = async () => {
+    if (!operator || !window.confirm(`Archive "${operator.name}"? This suspends login and disables its subdomain while preserving audit & ledger records.`)) {
+      return;
+    }
+    await apiRequest(`/platform/operators/${id}`, { method: 'DELETE' });
+    showToast({ message: 'Operator archived', tone: 'info' });
+    navigate('/platform/operators');
   };
 
   const handleSuspend = async () => {
@@ -132,9 +172,25 @@ export function PlatformOperatorDetailPage() {
               label={operator.status}
             />
           </div>
-          <p className="font-mono text-xs text-surface-variant">{operator.display_code}</p>
+          <p className="font-mono text-xs text-surface-variant">
+            {operator.display_code}
+            {operator.subdomain && (
+              <>
+                {' · '}
+                <a
+                  href={`https://${operator.subdomain}.hadicpanetwork.com/login`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  {operator.subdomain}.hadicpanetwork.com
+                </a>
+                {!operator.subdomain_enabled && ' (disabled)'}
+              </>
+            )}
+          </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => void handleLoginAs()}>
             Log in as owner
           </Button>
@@ -145,6 +201,9 @@ export function PlatformOperatorDetailPage() {
               Suspend
             </Button>
           )}
+          <Button variant="ghost" onClick={() => void handleArchiveOperator()}>
+            Archive
+          </Button>
         </div>
       </div>
 
@@ -211,6 +270,28 @@ export function PlatformOperatorDetailPage() {
               className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
             />
           </div>
+          <form onSubmit={handleSaveSubdomain} className="md:col-span-2 flex flex-wrap items-end gap-3 pt-2 border-t border-outline-variant">
+            <div className="flex-1 min-w-[220px]">
+              <label className="block text-label-md mb-1">Agency Subdomain</label>
+              <div className="flex items-center rounded-md border border-outline-variant bg-surface overflow-hidden">
+                <input
+                  type="text"
+                  required
+                  value={editSubdomain}
+                  onChange={(e) => setEditSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                  placeholder="agency-slug"
+                  className="w-full bg-transparent px-3 py-2 font-mono text-body-sm focus:outline-none"
+                />
+                <span className="px-2 py-2 bg-surface-low text-xs font-mono text-surface-variant border-s border-outline-variant">
+                  .hadicpanetwork.com
+                </span>
+              </div>
+            </div>
+            <Button type="submit" variant="secondary">Save subdomain</Button>
+            <Button type="button" variant="secondary" onClick={() => void handleToggleSubdomain()}>
+              {operator.subdomain_enabled ? 'Disable subdomain' : 'Enable subdomain'}
+            </Button>
+          </form>
         </div>
       </Card>
 

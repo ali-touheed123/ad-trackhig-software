@@ -15,6 +15,9 @@ interface OperatorRow {
   id: string;
   displayCode: string;
   name: string;
+  subdomain: string | null;
+  subdomainEnabled: boolean;
+  rootDomain: string;
   status: string;
   planName: string;
   mrrMinor: number;
@@ -47,10 +50,51 @@ export function PlatformOperatorsPage() {
   const [showNew, setShowNew] = useState(false);
 
   const [name, setName] = useState('');
+  const [subdomain, setSubdomain] = useState('');
+  const [subdomainEdited, setSubdomainEdited] = useState(false);
+  const [subStatus, setSubStatus] = useState<{
+    checking: boolean;
+    available?: boolean;
+    reason?: string;
+    rootDomain?: string;
+  }>({ checking: false });
   const [ownerName, setOwnerName] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
   const [planId, setPlanId] = useState('');
+
+  const toSlug = (val: string) =>
+    val
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48);
+
+  useEffect(() => {
+    if (!showNew) return;
+    const slug = subdomain.trim();
+    if (!slug) {
+      setSubStatus({ checking: false });
+      return;
+    }
+    setSubStatus((prev) => ({ ...prev, checking: true }));
+    const timer = window.setTimeout(() => {
+      void apiRequest<{ available: boolean; reason?: string; rootDomain: string }>(
+        `/platform/subdomains/check?slug=${encodeURIComponent(slug)}`,
+      )
+        .then((res) =>
+          setSubStatus({
+            checking: false,
+            available: res.available,
+            reason: res.reason,
+            rootDomain: res.rootDomain,
+          }),
+        )
+        .catch(() => setSubStatus({ checking: false }));
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [subdomain, showNew]);
 
   const load = async () => {
     try {
@@ -79,14 +123,23 @@ export function PlatformOperatorsPage() {
     try {
       await apiRequest('/platform/operators', {
         method: 'POST',
-        body: JSON.stringify({ name, ownerName, ownerEmail, ownerPassword: ownerPassword || undefined, planId }),
+        body: JSON.stringify({
+          name,
+          subdomain: subdomain.trim() || undefined,
+          ownerName,
+          ownerEmail,
+          ownerPassword: ownerPassword || undefined,
+          planId,
+        }),
       });
       setName('');
+      setSubdomain('');
+      setSubdomainEdited(false);
       setOwnerName('');
       setOwnerEmail('');
       setOwnerPassword('');
       setShowNew(false);
-      showToast({ message: 'Operator created and owner invited', tone: 'success' });
+      showToast({ message: 'Operator created with subdomain', tone: 'success' });
       await load();
     } catch (err) {
       showToast({ message: err instanceof Error ? err.message : 'Failed to create operator', tone: 'error' });
@@ -137,11 +190,45 @@ export function PlatformOperatorsPage() {
               <input
                 type="text"
                 required
-                placeholder="e.g. Alpha CPA Network"
+                placeholder="e.g. Hashim Marketing"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setName(v);
+                  if (!subdomainEdited) {
+                    setSubdomain(toSlug(v));
+                  }
+                }}
                 className="w-full rounded-md border border-outline-variant bg-surface text-surface-on-surface px-3 py-2 text-body-sm"
               />
+            </div>
+            <div>
+              <label className="block text-label-md text-surface-on-surface mb-1">
+                Subdomain URL{' '}
+                {subStatus.checking ? (
+                  <span className="text-surface-variant font-normal">(checking…)</span>
+                ) : subStatus.available === true ? (
+                  <span className="text-teal font-normal">(available)</span>
+                ) : subStatus.available === false ? (
+                  <span className="text-red-500 font-normal">({subStatus.reason || 'unavailable'})</span>
+                ) : null}
+              </label>
+              <div className="flex items-center rounded-md border border-outline-variant bg-surface overflow-hidden">
+                <input
+                  type="text"
+                  required
+                  placeholder="hashim-marketing"
+                  value={subdomain}
+                  onChange={(e) => {
+                    setSubdomainEdited(true);
+                    setSubdomain(toSlug(e.target.value));
+                  }}
+                  className="w-full bg-transparent text-surface-on-surface px-3 py-2 font-mono text-body-sm focus:outline-none"
+                />
+                <span className="px-2 py-2 bg-surface-low text-xs font-mono text-surface-variant border-s border-outline-variant shrink-0">
+                  .{subStatus.rootDomain ?? 'hadicpanetwork.com'}
+                </span>
+              </div>
             </div>
             <div>
               <label className="block text-label-md text-surface-on-surface mb-1">Owner Full Name</label>
@@ -241,7 +328,23 @@ export function PlatformOperatorsPage() {
                     <Link to={`/platform/operators/${op.id}`} className="font-medium text-primary hover:underline">
                       {op.name}
                     </Link>
-                    <div className="font-mono text-xs text-surface-variant">{op.displayCode}</div>
+                    <div className="font-mono text-xs text-surface-variant">
+                      {op.displayCode}
+                      {op.subdomain && (
+                        <>
+                          {' · '}
+                          <a
+                            href={`https://${op.subdomain}.${op.rootDomain}/login`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            {op.subdomain}.{op.rootDomain}
+                          </a>
+                          {!op.subdomainEnabled && ' (disabled)'}
+                        </>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3">{op.planName}</td>
                   <td className="py-3">

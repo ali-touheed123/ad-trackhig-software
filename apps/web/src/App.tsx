@@ -11,6 +11,7 @@ import { LoginPage } from './pages/LoginPage';
 import { AuthProvider, useAuth } from './stores/useAuth';
 import { DirectionProvider } from './stores/useDirection';
 import { RangeProvider } from './stores/useRange';
+import { TenantProvider, useTenant } from './stores/useTenant';
 import { ThemeProvider } from './stores/useTheme';
 
 const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })));
@@ -90,6 +91,7 @@ function RequireRole({
 }
 
 function AppRoutes() {
+  const { mode } = useTenant();
   return (
     <Routes>
       <Route element={<PublicLayout />}>
@@ -165,9 +167,13 @@ function AppRoutes() {
       <Route
         path="/platform"
         element={
-          <RequireRole roles={['platform_owner']}>
-            <PlatformLayout />
-          </RequireRole>
+          mode === 'tenant' ? (
+            <Navigate to="/app" replace />
+          ) : (
+            <RequireRole roles={['platform_owner']}>
+              <PlatformLayout />
+            </RequireRole>
+          )
         }
       >
         <Route index element={<Navigate to="/platform/operators" replace />} />
@@ -188,21 +194,23 @@ export function App() {
       <ThemeProvider>
         <DirectionProvider>
           <RangeProvider>
-            <AuthProvider>
-              <ToastProvider>
-                <ErrorBoundary>
-                  <Suspense
-                    fallback={
-                      <div className="min-h-screen flex items-center justify-center bg-background text-surface-variant text-body-sm">
-                        Loading…
-                      </div>
-                    }
-                  >
-                    <AppRoutes />
-                  </Suspense>
-                </ErrorBoundary>
-              </ToastProvider>
-            </AuthProvider>
+            <TenantProvider>
+              <AuthProvider>
+                <ToastProvider>
+                  <ErrorBoundary>
+                    <Suspense
+                      fallback={
+                        <div className="min-h-screen flex items-center justify-center bg-background text-surface-variant text-body-sm">
+                          Loading…
+                        </div>
+                      }
+                    >
+                      <AppRoutes />
+                    </Suspense>
+                  </ErrorBoundary>
+                </ToastProvider>
+              </AuthProvider>
+            </TenantProvider>
           </RangeProvider>
         </DirectionProvider>
       </ThemeProvider>

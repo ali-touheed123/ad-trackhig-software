@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { supabaseAdmin } from '../lib/supabase.js';
+import { resolveTenantFromRequest } from '../lib/tenantHost.js';
 
 const applicationSchema = z.object({
   name: z.string().min(2).max(120),
@@ -15,6 +16,44 @@ const applicationSchema = z.object({
 });
 
 export async function publicRoutes(app: FastifyInstance) {
+  app.get(
+    '/public/tenant-context',
+    { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      const ctx = await resolveTenantFromRequest(req);
+      if (ctx.mode === 'main') {
+        return {
+          mode: 'main',
+          rootDomain: ctx.rootDomain,
+          tenant: null,
+        };
+      }
+
+      if (!ctx.tenant || ctx.tenant.deletedAt || !ctx.tenant.subdomainEnabled) {
+        return reply.code(404).send({
+          mode: 'tenant',
+          rootDomain: ctx.rootDomain,
+          tenant: null,
+          error: { code: 'WORKSPACE_NOT_FOUND', message: 'Workspace not found or subdomain disabled' },
+        });
+      }
+
+      return {
+        mode: 'tenant',
+        rootDomain: ctx.rootDomain,
+        tenant: {
+          id: ctx.tenant.id,
+          name: ctx.tenant.name,
+          brandName: ctx.tenant.brandName,
+          logoUrl: ctx.tenant.logoUrl,
+          accentColor: ctx.tenant.accentColor,
+          subdomain: ctx.tenant.subdomain,
+          status: ctx.tenant.status,
+        },
+      };
+    },
+  );
+
   app.post(
     '/public/applications',
     { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
@@ -38,23 +77,38 @@ export async function publicRoutes(app: FastifyInstance) {
         });
       }
 
-      let accountQuery = supabaseAdmin
-        .from('accounts')
-        .select('id')
-        .eq('status', 'active')
-        .order('created_at', { ascending: true })
-        .limit(1);
+      const tenantCtx = await resolveTenantFromRequest(req);
+      let targetAccount: { id: string } | undefined;
 
-      if (parsed.data.accountCode) {
-        accountQuery = supabaseAdmin
+      if (tenantCtx.mode === 'tenant') {
+        if (!tenantCtx.tenant || tenantCtx.tenant.deletedAt || !tenantCtx.tenant.subdomainEnabled || tenantCtx.tenant.status === 'suspended') {
+          return reply.code(404).send({
+            error: { code: 'ACCOUNT_NOT_FOUND', message: 'Target workspace not found or unavailable' },
+          });
+        }
+        targetAccount = { id: tenantCtx.tenant.id };
+      } else {
+        let accountQuery = supabaseAdmin
           .from('accounts')
           .select('id')
-          .eq('display_code', parsed.data.accountCode)
+          .eq('status', 'active')
+          .is('deleted_at', null)
+          .order('created_at', { ascending: true })
           .limit(1);
+
+        if (parsed.data.accountCode) {
+          accountQuery = supabaseAdmin
+            .from('accounts')
+            .select('id')
+            .eq('display_code', parsed.data.accountCode)
+            .is('deleted_at', null)
+            .limit(1);
+        }
+
+        const { data: accounts } = await accountQuery;
+        targetAccount = accounts?.[0];
       }
 
-      const { data: accounts } = await accountQuery;
-      const targetAccount = accounts?.[0];
       if (!targetAccount) {
         return reply.code(404).send({
           error: { code: 'ACCOUNT_NOT_FOUND', message: 'Target workspace not found' },

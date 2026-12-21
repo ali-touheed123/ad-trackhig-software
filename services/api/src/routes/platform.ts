@@ -5,6 +5,11 @@ import { z } from 'zod';
 import { clickhouse, pgPool, redis } from '../lib/clients.js';
 import { env } from '../lib/env.js';
 import { supabaseAdmin } from '../lib/supabase.js';
+import {
+  invalidateTenantSubdomainCache,
+  slugifySubdomain,
+  validateSubdomainSlug,
+} from '../lib/tenantHost.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
 
 const jwtSecretKey = new TextEncoder().encode(env.supabaseJwtSecret);
@@ -37,6 +42,7 @@ export class StripeBillingAdapterStub implements BillingProvider {
 const createOperatorSchema = z.object({
   name: z.string().min(2).max(100),
   brandName: z.string().min(2).max(100).optional(),
+  subdomain: z.string().min(3).max(48).optional(),
   ownerName: z.string().min(2).max(100),
   ownerEmail: z.string().email(),
   ownerPassword: z.string().min(8).optional(),
@@ -49,6 +55,8 @@ const createOperatorSchema = z.object({
 const patchOperatorSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   brandName: z.string().min(2).max(100).optional(),
+  subdomain: z.string().min(3).max(48).optional(),
+  subdomainEnabled: z.boolean().optional(),
   planId: z.string().uuid().optional(),
   status: z.enum(['trial', 'active']).optional(),
 });
@@ -115,6 +123,38 @@ async function getMonthlyClicksByAccount(): Promise<Record<string, number>> {
 }
 
 export async function platformRoutes(app: FastifyInstance): Promise<void> {
+  app.get(
+    '/platform/subdomains/check',
+    { preHandler: [requireAuth, requirePermission('platform:manage')] },
+    async (req) => {
+      const q = req.query as { slug?: string; excludeId?: string };
+      const check = validateSubdomainSlug(q.slug ?? '');
+      if (!check.valid) {
+        return {
+          available: false,
+          normalized: check.normalized,
+          reason: check.reason,
+          rootDomain: env.platformRootDomain,
+        };
+      }
+
+      const params: unknown[] = [check.normalized];
+      let sql = `select id from public.accounts where lower(subdomain) = $1 and deleted_at is null`;
+      if (q.excludeId) {
+        params.push(q.excludeId);
+        sql += ` and id <> $2`;
+      }
+      const res = await pgPool.query(`${sql} limit 1`, params);
+      const available = res.rows.length === 0;
+      return {
+        available,
+        normalized: check.normalized,
+        reason: available ? undefined : 'This subdomain is already taken',
+        rootDomain: env.platformRootDomain,
+      };
+    },
+  );
+
   // 1. OPERATORS LIST + COMPUTED PLATFORM METRICS
   app.get(
     '/platform/operators',
@@ -128,6 +168,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
                   p.monthly_click_quota, p.domain_limit, p.publisher_limit, p.quota_behavior
            from public.accounts a
            left join public.plans p on p.id = a.plan_id
+           where a.deleted_at is null
            order by a.created_at desc`,
         ),
         pgPool.query(`select account_id, count(*)::int as cnt from public.domains group by account_id`),
@@ -189,6 +230,9 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
           displayCode: a.display_code,
           name: a.name,
           brandName: a.brand_name,
+          subdomain: a.subdomain ?? null,
+          subdomainEnabled: Boolean(a.subdomain_enabled ?? true),
+          rootDomain: env.platformRootDomain,
           status,
           suspendedReason: a.suspended_reason ?? null,
           planId: a.plan_id,
@@ -249,6 +293,24 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
       const b = parsed.data;
       const email = b.ownerEmail.trim().toLowerCase();
 
+      const rawSlug = b.subdomain?.trim() ? b.subdomain : slugifySubdomain(b.name);
+      const subCheck = validateSubdomainSlug(rawSlug);
+      if (!subCheck.valid) {
+        return reply.code(400).send({
+          error: { code: 'INVALID_SUBDOMAIN', message: subCheck.reason ?? 'Invalid subdomain' },
+        });
+      }
+
+      const dupSub = await pgPool.query(
+        `select id from public.accounts where lower(subdomain) = $1 and deleted_at is null limit 1`,
+        [subCheck.normalized],
+      );
+      if (dupSub.rows.length > 0) {
+        return reply.code(409).send({
+          error: { code: 'SUBDOMAIN_TAKEN', message: `Subdomain "${subCheck.normalized}" is already taken` },
+        });
+      }
+
       const existing = await pgPool.query(`select id from public.users where email = $1`, [email]);
       if (existing.rows.length > 0) {
         return reply.code(409).send({ error: { code: 'EMAIL_EXISTS', message: 'Owner email already exists' } });
@@ -256,13 +318,14 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
 
       const displayCode = `TEN-${Math.floor(100 + Math.random() * 900)}${Date.now().toString().slice(-2)}`;
       const acctRes = await pgPool.query(
-        `insert into public.accounts (display_code, name, brand_name, status, plan_id, currency, default_timezone)
-         values ($1, $2, $3, $4, $5, $6, $7)
+        `insert into public.accounts (display_code, name, brand_name, subdomain, subdomain_enabled, status, plan_id, currency, default_timezone)
+         values ($1, $2, $3, $4, true, $5, $6, $7, $8)
          returning *`,
         [
           displayCode,
           b.name.trim(),
           (b.brandName ?? b.name).trim(),
+          subCheck.normalized,
           b.status,
           b.planId,
           b.currency.toUpperCase(),
@@ -270,6 +333,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         ],
       );
       const acct = acctRes.rows[0];
+      await invalidateTenantSubdomainCache(subCheck.normalized);
 
       const password = b.ownerPassword ?? crypto.randomBytes(12).toString('hex');
       const { data: authUser, error: authErr } = await supabaseAdmin.auth.admin.createUser({
@@ -391,24 +455,97 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(400).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid operator update' } });
       }
       const b = parsed.data;
+      const prevRes = await pgPool.query(`select subdomain from public.accounts where id = $1 and deleted_at is null`, [id]);
+      if (prevRes.rows.length === 0) {
+        return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Operator not found' } });
+      }
+      const prevSub = prevRes.rows[0].subdomain as string | null;
+
+      let nextSub: string | null = null;
+      if (b.subdomain !== undefined) {
+        const subCheck = validateSubdomainSlug(b.subdomain);
+        if (!subCheck.valid) {
+          return reply.code(400).send({
+            error: { code: 'INVALID_SUBDOMAIN', message: subCheck.reason ?? 'Invalid subdomain' },
+          });
+        }
+        const dupSub = await pgPool.query(
+          `select id from public.accounts where lower(subdomain) = $1 and id <> $2 and deleted_at is null limit 1`,
+          [subCheck.normalized, id],
+        );
+        if (dupSub.rows.length > 0) {
+          return reply.code(409).send({
+            error: { code: 'SUBDOMAIN_TAKEN', message: `Subdomain "${subCheck.normalized}" is already taken` },
+          });
+        }
+        nextSub = subCheck.normalized;
+      }
+
       const updated = await pgPool.query(
         `update public.accounts
          set name = coalesce($2, name),
              brand_name = coalesce($3, brand_name),
              plan_id = coalesce($4, plan_id),
-             status = coalesce($5, status)
-         where id = $1
+             status = coalesce($5, status),
+             subdomain = coalesce($6, subdomain),
+             subdomain_enabled = coalesce($7, subdomain_enabled)
+         where id = $1 and deleted_at is null
          returning *`,
-        [id, b.name ?? null, b.brandName ?? null, b.planId ?? null, b.status ?? null],
+        [
+          id,
+          b.name ?? null,
+          b.brandName ?? null,
+          b.planId ?? null,
+          b.status ?? null,
+          nextSub,
+          b.subdomainEnabled ?? null,
+        ],
       );
       if (updated.rows.length === 0) {
         return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Operator not found' } });
       }
 
+      await invalidateTenantSubdomainCache(prevSub);
+      await invalidateTenantSubdomainCache(updated.rows[0].subdomain);
       await redis.del(`rules:account:${id}`).catch(() => undefined);
       await redis.set(`account:status:${id}`, updated.rows[0].status, 'EX', 3600).catch(() => undefined);
 
       return { operator: updated.rows[0] };
+    },
+  );
+
+  app.delete(
+    '/platform/operators/:id',
+    { preHandler: [requireAuth, requirePermission('platform:manage')] },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const res = await pgPool.query(
+        `update public.accounts
+         set deleted_at = now(),
+             status = 'suspended',
+             subdomain_enabled = false,
+             suspended_reason = coalesce(suspended_reason, 'Archived by platform owner'),
+             suspended_at = coalesce(suspended_at, now())
+         where id = $1 and deleted_at is null
+         returning id, subdomain, name`,
+        [id],
+      );
+      if (res.rows.length === 0) {
+        return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Operator not found' } });
+      }
+      const row = res.rows[0];
+      await pgPool.query(
+        `update public.sessions set revoked_at = now() where account_id = $1 and revoked_at is null`,
+        [id],
+      );
+      await invalidateTenantSubdomainCache(row.subdomain);
+      await redis.set(`account:status:${id}`, 'suspended', 'EX', 3600).catch(() => undefined);
+      await pgPool.query(
+        `insert into public.audit_logs (account_id, actor_id, actor_role, action, entity_type, entity_id, after, ip)
+         values ($1, $2, $3, 'platform.operator.archived', 'account', $4, $5::jsonb, $6)`,
+        [id, req.auth!.userId, req.auth!.role, id, JSON.stringify({ name: row.name, subdomain: row.subdomain }), req.ip],
+      );
+      return { ok: true, id };
     },
   );
 
@@ -435,6 +572,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Operator not found' } });
       }
 
+      await invalidateTenantSubdomainCache(res.rows[0].subdomain);
       await redis.set(`account:status:${id}`, 'suspended', 'EX', 3600).catch(() => undefined);
       await redis.del(`rules:account:${id}`).catch(() => undefined);
 
@@ -466,6 +604,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Operator not found' } });
       }
 
+      await invalidateTenantSubdomainCache(res.rows[0].subdomain);
       await redis.set(`account:status:${id}`, 'active', 'EX', 3600).catch(() => undefined);
       await redis.del(`rules:account:${id}`).catch(() => undefined);
 

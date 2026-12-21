@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { t } from '../lib/i18n';
 import { useAuth } from '../stores/useAuth';
 import { useDirection } from '../stores/useDirection';
+import { useTenant } from '../stores/useTenant';
 import { useTheme } from '../stores/useTheme';
 import { BrandMark } from '../components/BrandMark';
 import { Button, Icon } from '../components/ui';
@@ -17,6 +18,7 @@ function defaultHomeForRole(role: Role): string {
 export function LoginPage() {
   const { theme, toggleTheme } = useTheme();
   const { dir, locale, toggleDirection } = useDirection();
+  const { tenant } = useTenant();
   const { mfaPending, pendingEmail, login, verify2fa, cancel2fa } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -72,9 +74,13 @@ export function LoginPage() {
       <main className="lg:col-span-6 bg-surface flex flex-col justify-between p-gutter-2xl lg:p-section">
         <header className="flex items-center justify-between gap-gutter-md">
           <Link to="/login" className="flex items-center gap-gutter-sm rounded-md">
-            <BrandMark />
+            {tenant?.logoUrl ? (
+              <img src={tenant.logoUrl} alt={tenant.brandName} className="h-7 w-7 rounded object-cover" />
+            ) : (
+              <BrandMark />
+            )}
             <span className="font-headline text-headline-md text-surface-on-surface tracking-tight">
-              {t('brand.name', locale)}
+              {tenant?.brandName ?? t('brand.name', locale)}
             </span>
           </Link>
 
@@ -101,7 +107,7 @@ export function LoginPage() {
             <section aria-label="Sign in" className="flex flex-col gap-gutter-xl">
               <div className="flex flex-col gap-gutter-xs">
                 <h1 className="font-headline text-headline-lg text-surface-on-surface">
-                  {t('auth.signInTitle', locale)}
+                  {tenant ? `Sign in to ${tenant.brandName}` : t('auth.signInTitle', locale)}
                 </h1>
                 <p className="font-body text-body-sm text-surface-variant">
                   {t('auth.signInSubtitle', locale)}

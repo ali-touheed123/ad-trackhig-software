@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { apiRequest } from '../lib/api';
+import { useTenant } from '../stores/useTenant';
 import { useTheme } from '../stores/useTheme';
 import { BrandMark } from '../components/BrandMark';
 import { Badge, Button, Icon, StatusPill } from '../components/ui';
@@ -24,6 +25,7 @@ const formSchema = z.object({
 
 export function PublisherSignupPage() {
   const { theme, toggleTheme } = useTheme();
+  const { tenant } = useTenant();
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
@@ -79,9 +81,13 @@ export function PublisherSignupPage() {
     <div className="min-h-screen flex flex-col justify-between p-gutter-2xl bg-background">
       <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-gutter-md">
         <Link to="/login" className="flex items-center gap-gutter-sm">
-          <BrandMark />
+          {tenant?.logoUrl ? (
+            <img src={tenant.logoUrl} alt={tenant.brandName} className="h-7 w-7 rounded object-cover" />
+          ) : (
+            <BrandMark />
+          )}
           <span className="font-headline text-headline-md text-surface-on-surface tracking-tight">
-            Brand
+            {tenant?.brandName ?? 'Brand'}
           </span>
           <Badge tone="primary">Partner Program</Badge>
         </Link>

@@ -5,6 +5,7 @@ import { pgPool, redis } from '../lib/clients.js';
 import { env } from '../lib/env.js';
 import { ipMatchesCidr, sha256Hex } from '../lib/security.js';
 import { supabaseAdmin } from '../lib/supabase.js';
+import { resolveTenantFromRequest } from '../lib/tenantHost.js';
 
 type JWTPayload = Record<string, unknown> & { sub?: string; exp?: number; email?: string; role?: string; aal?: string; account_id?: string; user_role?: string; impersonated_by?: string };
 
@@ -127,6 +128,20 @@ async function authenticateRequest(
     });
   }
 
+  const tenantCtx = await resolveTenantFromRequest(req);
+  if (tenantCtx.mode === 'tenant') {
+    if (!tenantCtx.tenant || tenantCtx.tenant.deletedAt || !tenantCtx.tenant.subdomainEnabled) {
+      return reply.code(404).send({
+        error: { code: 'WORKSPACE_NOT_FOUND', message: 'Workspace not found or subdomain disabled' },
+      });
+    }
+    if (tenantCtx.tenant.status === 'suspended') {
+      return reply.code(403).send({
+        error: { code: 'ACCOUNT_SUSPENDED', message: 'Workspace is suspended' },
+      });
+    }
+  }
+
   // API key Bearer authentication (hashed SHA-256 + per-key Redis rate limit)
   if (token.startsWith('ba_live_')) {
     const keyHash = sha256Hex(token);
@@ -143,6 +158,11 @@ async function authenticateRequest(
       });
     }
     const apiKey = keyRes.rows[0];
+    if (tenantCtx.mode === 'tenant' && tenantCtx.tenant && apiKey.account_id !== tenantCtx.tenant.id) {
+      return reply.code(403).send({
+        error: { code: 'WRONG_WORKSPACE', message: 'API key does not belong to this workspace' },
+      });
+    }
     const minuteBucket = Math.floor(Date.now() / 60_000);
     const rlKey = `rate:apikey:${apiKey.id}:${minuteBucket}`;
     const currentCount = await redis.incr(rlKey);
@@ -218,6 +238,16 @@ async function authenticateRequest(
     });
   }
 
+  if (
+    tenantCtx.mode === 'tenant' &&
+    tenantCtx.tenant &&
+    (userRow.role === 'platform_owner' || userRow.account_id !== tenantCtx.tenant.id)
+  ) {
+    return reply.code(403).send({
+      error: { code: 'WRONG_WORKSPACE', message: 'User does not belong to this workspace subdomain' },
+    });
+  }
+
   const sessionId = extractSessionId(req);
   if (sessionId) {
     const { data: sess } = await supabaseAdmin
@@ -243,11 +273,11 @@ async function authenticateRequest(
   if (userRow.account_id) {
     const { data: acct } = await supabaseAdmin
       .from('accounts')
-      .select('status, two_factor_required_roles')
+      .select('status, deleted_at, two_factor_required_roles')
       .eq('id', userRow.account_id)
       .maybeSingle();
 
-    if (acct?.status === 'suspended') {
+    if (acct?.status === 'suspended' || acct?.deleted_at) {
       return reply.code(403).send({
         error: { code: 'ACCOUNT_SUSPENDED', message: 'Workspace is suspended' },
       });
