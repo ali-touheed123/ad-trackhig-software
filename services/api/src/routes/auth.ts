@@ -111,6 +111,36 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
 
+    const isLocalTestHost =
+      env.nodeEnv === 'test' ||
+      !tenantCtx.host ||
+      tenantCtx.host === 'localhost' ||
+      tenantCtx.host === '127.0.0.1';
+
+    if (tenantCtx.mode === 'main' && !isLocalTestHost && userRow.role !== 'platform_owner') {
+      const { data: userAcct } = userRow.account_id
+        ? await supabaseAdmin
+            .from('accounts')
+            .select('subdomain, subdomain_enabled')
+            .eq('id', userRow.account_id)
+            .maybeSingle()
+        : { data: null };
+      if (userAcct?.subdomain && userAcct.subdomain_enabled) {
+        return reply.code(403).send({
+          error: {
+            code: 'WRONG_WORKSPACE',
+            message: `Please sign in at your agency URL: https://${userAcct.subdomain}.${tenantCtx.rootDomain}/login`,
+          },
+        });
+      }
+      return reply.code(403).send({
+        error: {
+          code: 'WRONG_WORKSPACE',
+          message: 'Main domain login is reserved for the Platform Owner',
+        },
+      });
+    }
+
     let roleRequiresMfa = Boolean(userRow.totp_enabled);
     if (userRow.account_id) {
       const { data: acct } = await supabaseAdmin

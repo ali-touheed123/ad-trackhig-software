@@ -248,6 +248,26 @@ async function authenticateRequest(
     });
   }
 
+  const isLocalTestHost =
+    env.nodeEnv === 'test' ||
+    !tenantCtx.host ||
+    tenantCtx.host === 'localhost' ||
+    tenantCtx.host === '127.0.0.1';
+
+  if (
+    tenantCtx.mode === 'main' &&
+    !isLocalTestHost &&
+    userRow.role !== 'platform_owner' &&
+    !payload.impersonated_by
+  ) {
+    return reply.code(403).send({
+      error: {
+        code: 'WRONG_WORKSPACE',
+        message: 'Please access your workspace via your agency subdomain',
+      },
+    });
+  }
+
   const sessionId = extractSessionId(req);
   if (sessionId) {
     const { data: sess } = await supabaseAdmin
