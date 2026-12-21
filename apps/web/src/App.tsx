@@ -31,6 +31,7 @@ const PartnerPaymentsPage = lazy(() => import('./pages/PartnerPaymentsPage').the
 const PartnerProfilePage = lazy(() => import('./pages/PartnerProfilePage').then((m) => ({ default: m.PartnerProfilePage })));
 const PartnerReportsPage = lazy(() => import('./pages/PartnerReportsPage').then((m) => ({ default: m.PartnerReportsPage })));
 const PartnerSubPublishersPage = lazy(() => import('./pages/PartnerSubPublishersPage').then((m) => ({ default: m.PartnerSubPublishersPage })));
+const PlatformAnalyticsPage = lazy(() => import('./pages/PlatformAnalyticsPage').then((m) => ({ default: m.PlatformAnalyticsPage })));
 const PlatformInvoicesPage = lazy(() => import('./pages/PlatformInvoicesPage').then((m) => ({ default: m.PlatformInvoicesPage })));
 const PlatformOperatorDetailPage = lazy(() => import('./pages/PlatformOperatorDetailPage').then((m) => ({ default: m.PlatformOperatorDetailPage })));
 const PlatformOperatorsPage = lazy(() => import('./pages/PlatformOperatorsPage').then((m) => ({ default: m.PlatformOperatorsPage })));
@@ -181,6 +182,7 @@ function AppRoutes() {
         <Route path="operators/:id" element={<PlatformOperatorDetailPage />} />
         <Route path="plans" element={<PlatformPlansPage />} />
         <Route path="invoices" element={<PlatformInvoicesPage />} />
+        <Route path="analytics" element={<PlatformAnalyticsPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />

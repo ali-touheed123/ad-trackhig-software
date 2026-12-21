@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { loadJose } from '../lib/jose.js';
 import { z } from 'zod';
+import { enqueueMailOutbox } from '../db/scoped.js';
 import { clickhouse, pgPool, redis } from '../lib/clients.js';
 import { env } from '../lib/env.js';
 import { supabaseAdmin } from '../lib/supabase.js';
@@ -161,6 +162,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
     { preHandler: [requireAuth, requirePermission('platform:manage')] },
     async (req) => {
       const q = req.query as { status?: string; planId?: string; q?: string };
+      const showArchived = q.status === 'archived';
 
       const [acctsRes, domainsRes, pubsRes, invRes, clicksByAccount] = await Promise.all([
         pgPool.query(
@@ -168,7 +170,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
                   p.monthly_click_quota, p.domain_limit, p.publisher_limit, p.quota_behavior
            from public.accounts a
            left join public.plans p on p.id = a.plan_id
-           where a.deleted_at is null
+           where ${showArchived ? 'a.deleted_at is not null' : 'a.deleted_at is null'}
            order by a.created_at desc`,
         ),
         pgPool.query(`select account_id, count(*)::int as cnt from public.domains group by account_id`),
@@ -253,7 +255,7 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
       });
 
       const filtered = enriched.filter((op) => {
-        if (q.status && op.status !== q.status) return false;
+        if (q.status && q.status !== 'archived' && op.status !== q.status) return false;
         if (q.planId && op.planId !== q.planId) return false;
         if (q.q) {
           const needle = q.q.toLowerCase();
@@ -356,16 +358,13 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         [authUser.user.id, acct.id, email, b.ownerName.trim()],
       );
 
-      await pgPool.query(
-        `insert into public.mail_outbox (account_id, to_email, subject, body, meta)
-         values ($1, $2, $3, $4, '{"template":"operator_welcome"}'::jsonb)`,
-        [
-          acct.id,
-          email,
-          `Welcome to Brand Analytics — ${acct.name}`,
-          `Hello ${b.ownerName}, your workspace (${displayCode}) is ready.`,
-        ],
-      );
+      await enqueueMailOutbox({
+        accountId: acct.id,
+        toEmail: email,
+        subject: `Welcome to Brand Analytics — ${acct.name}`,
+        body: `Hello ${b.ownerName}, your workspace (${displayCode}) is ready at https://${subCheck.normalized}.${env.platformRootDomain}/login`,
+        meta: { template: 'operator_welcome', subdomain: subCheck.normalized },
+      });
 
       await redis.set(`account:status:${acct.id}`, acct.status, 'EX', 3600).catch(() => undefined);
 
@@ -546,6 +545,37 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
         [id, req.auth!.userId, req.auth!.role, id, JSON.stringify({ name: row.name, subdomain: row.subdomain }), req.ip],
       );
       return { ok: true, id };
+    },
+  );
+
+  app.post(
+    '/platform/operators/:id/restore',
+    { preHandler: [requireAuth, requirePermission('platform:manage')] },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const res = await pgPool.query(
+        `update public.accounts
+         set deleted_at = null,
+             status = 'active',
+             subdomain_enabled = true,
+             suspended_reason = null,
+             suspended_at = null
+         where id = $1 and deleted_at is not null
+         returning id, subdomain, name`,
+        [id],
+      );
+      if (res.rows.length === 0) {
+        return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Archived operator not found' } });
+      }
+      const row = res.rows[0];
+      await invalidateTenantSubdomainCache(row.subdomain);
+      await redis.set(`account:status:${id}`, 'active', 'EX', 3600).catch(() => undefined);
+      await pgPool.query(
+        `insert into public.audit_logs (account_id, actor_id, actor_role, action, entity_type, entity_id, after, ip)
+         values ($1, $2, $3, 'platform.operator.restored', 'account', $4, $5::jsonb, $6)`,
+        [id, req.auth!.userId, req.auth!.role, id, JSON.stringify({ name: row.name, subdomain: row.subdomain }), req.ip],
+      );
+      return { ok: true, operator: row };
     },
   );
 
@@ -924,16 +954,13 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
       }
       const inv = invRes.rows[0];
       if (inv.owner_email) {
-        await pgPool.query(
-          `insert into public.mail_outbox (account_id, to_email, subject, body, meta)
-           values ($1, $2, $3, $4, '{"template":"platform_invoice_reminder"}'::jsonb)`,
-          [
-            inv.account_id,
-            inv.owner_email,
-            `Payment reminder: Invoice ${inv.display_code}`,
-            `Your platform invoice ${inv.display_code} for ${(inv.amount_minor / 100).toFixed(2)} ${inv.currency} is due.`,
-          ],
-        );
+        await enqueueMailOutbox({
+          accountId: inv.account_id,
+          toEmail: inv.owner_email,
+          subject: `Payment reminder: Invoice ${inv.display_code}`,
+          body: `Your platform invoice ${inv.display_code} for ${(inv.amount_minor / 100).toFixed(2)} ${inv.currency} is due.`,
+          meta: { template: 'platform_invoice_reminder', invoiceId: inv.id },
+        });
       }
       await pgPool.query(
         `update public.platform_invoices set reminder_sent_at = now() where id = $1`,
@@ -1106,6 +1133,62 @@ export async function platformRoutes(app: FastifyInstance): Promise<void> {
           aiAssistant: a.ai_assistant ?? 'none',
         },
         invoices: invRes.rows,
+      };
+    },
+  );
+
+  app.get(
+    '/platform/analytics',
+    { preHandler: [requireAuth, requirePermission('platform:manage')] },
+    async () => {
+      const [countsRes, convRes, clicksByAccount, auditRes] = await Promise.all([
+        pgPool.query(`
+          select
+            (select count(*)::int from public.accounts where deleted_at is null) as total_agencies,
+            (select count(*)::int from public.accounts where deleted_at is not null) as archived_agencies,
+            (select count(*)::int from public.users) as total_users,
+            (select count(*)::int from public.offers) as total_offers,
+            (select count(*)::int from public.publishers) as total_publishers,
+            (select count(*)::int from public.domains) as total_domains
+        `),
+        pgPool.query(`
+          select
+            count(*)::int as total_conversions,
+            count(*) filter (where status = 'approved')::int as approved_conversions,
+            coalesce(sum(revenue_minor) filter (where status = 'approved'), 0)::bigint as total_revenue_minor,
+            coalesce(sum(payout_minor) filter (where status = 'approved'), 0)::bigint as total_payout_minor
+          from public.conversions
+        `),
+        getMonthlyClicksByAccount(),
+        pgPool.query(`
+          select l.id, l.action, l.entity_type, l.entity_id, l.actor_role, l.ip, l.created_at,
+                 a.name as account_name, a.display_code as account_code
+          from public.audit_logs l
+          left join public.accounts a on a.id = l.account_id
+          order by l.created_at desc
+          limit 50
+        `),
+      ]);
+
+      const totalMonthlyClicks = Object.values(clicksByAccount).reduce((s, n) => s + Number(n || 0), 0);
+      const c = countsRes.rows[0] ?? {};
+      const cv = convRes.rows[0] ?? {};
+
+      return {
+        totals: {
+          totalAgencies: Number(c.total_agencies ?? 0),
+          archivedAgencies: Number(c.archived_agencies ?? 0),
+          totalUsers: Number(c.total_users ?? 0),
+          totalOffers: Number(c.total_offers ?? 0),
+          totalPublishers: Number(c.total_publishers ?? 0),
+          totalDomains: Number(c.total_domains ?? 0),
+          monthlyClicks: totalMonthlyClicks,
+          totalConversions: Number(cv.total_conversions ?? 0),
+          approvedConversions: Number(cv.approved_conversions ?? 0),
+          totalRevenueMinor: Number(cv.total_revenue_minor ?? 0),
+          totalPayoutMinor: Number(cv.total_payout_minor ?? 0),
+        },
+        auditLogs: auditRes.rows,
       };
     },
   );

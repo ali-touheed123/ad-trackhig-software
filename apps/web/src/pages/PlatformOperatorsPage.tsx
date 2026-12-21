@@ -303,6 +303,7 @@ export function PlatformOperatorsPage() {
             <option value="active">Active</option>
             <option value="trial">Trial</option>
             <option value="suspended">Suspended</option>
+            <option value="archived">Archived</option>
           </select>
           <Button variant="secondary" size="sm" onClick={() => void load()}>
             Apply
@@ -369,7 +370,26 @@ export function PlatformOperatorsPage() {
                     </div>
                   </td>
                   <td className="py-3 text-xs">
-                    {op.nextInvoice ? `${op.nextInvoice.display_code} (${op.nextInvoice.status})` : '—'}
+                    {statusFilter === 'archived' ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={async () => {
+                          await apiRequest(`/platform/operators/${op.id}/restore`, {
+                            method: 'POST',
+                            body: JSON.stringify({}),
+                          });
+                          showToast({ message: `Restored ${op.name}`, tone: 'success' });
+                          await load();
+                        }}
+                      >
+                        Restore
+                      </Button>
+                    ) : op.nextInvoice ? (
+                      `${op.nextInvoice.display_code} (${op.nextInvoice.status})`
+                    ) : (
+                      '—'
+                    )}
                   </td>
                 </tr>
               ))}

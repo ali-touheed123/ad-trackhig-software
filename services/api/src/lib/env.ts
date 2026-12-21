@@ -24,6 +24,9 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
   platformRootDomain: (process.env.PLATFORM_ROOT_DOMAIN ?? 'hadicpanetwork.com').trim().toLowerCase(),
   proxyHostSecret: process.env.PROXY_HOST_SECRET ?? '',
+  resendApiKey: process.env.RESEND_API_KEY ?? '',
+  resendFromEmail:
+    process.env.RESEND_FROM_EMAIL ?? 'Brand Analytics <noreply@mail.hadicpanetwork.com>',
   supabaseUrl: process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321',
   supabaseAnonKey: process.env.SUPABASE_ANON_KEY ?? '',
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',

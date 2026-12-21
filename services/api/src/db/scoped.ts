@@ -1,3 +1,4 @@
+import { env } from '../lib/env.js';
 import { supabaseAdmin } from '../lib/supabase.js';
 
 export interface AuditEntryInput {
@@ -36,12 +37,38 @@ export async function enqueueMailOutbox(input: {
   body: string;
   meta?: Record<string, unknown>;
 }): Promise<void> {
+  const meta: Record<string, unknown> = { ...(input.meta ?? {}) };
+  if (env.resendApiKey && input.toEmail && !input.toEmail.endsWith('.local')) {
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: env.resendFromEmail,
+          to: [input.toEmail],
+          subject: input.subject,
+          text: input.body,
+        }),
+        signal: AbortSignal.timeout(5000),
+      });
+      const resBody = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+      meta.resendStatus = res.status;
+      if (resBody.id) meta.resendId = resBody.id;
+      if (!res.ok && resBody.message) meta.resendError = resBody.message;
+    } catch (err) {
+      meta.resendError = err instanceof Error ? err.message : 'send_failed';
+    }
+  }
+
   const { error } = await supabaseAdmin.from('mail_outbox').insert({
     account_id: input.accountId,
     to_email: input.toEmail,
     subject: input.subject,
     body: input.body,
-    meta: input.meta ?? {},
+    meta,
   });
   if (error) {
     throw new Error(`Failed to write mail_outbox: ${error.message}`);
