@@ -27,6 +27,7 @@ const OverviewPage = lazy(() => import('./pages/OverviewPage').then((m) => ({ de
 const PartnerHomePage = lazy(() => import('./pages/PartnerHomePage').then((m) => ({ default: m.PartnerHomePage })));
 const PartnerOffersPage = lazy(() => import('./pages/PartnerOffersPage').then((m) => ({ default: m.PartnerOffersPage })));
 const PartnerPaymentsPage = lazy(() => import('./pages/PartnerPaymentsPage').then((m) => ({ default: m.PartnerPaymentsPage })));
+const PartnerProfilePage = lazy(() => import('./pages/PartnerProfilePage').then((m) => ({ default: m.PartnerProfilePage })));
 const PartnerReportsPage = lazy(() => import('./pages/PartnerReportsPage').then((m) => ({ default: m.PartnerReportsPage })));
 const PartnerSubPublishersPage = lazy(() => import('./pages/PartnerSubPublishersPage').then((m) => ({ default: m.PartnerSubPublishersPage })));
 const PlatformInvoicesPage = lazy(() => import('./pages/PlatformInvoicesPage').then((m) => ({ default: m.PlatformInvoicesPage })));
@@ -158,6 +159,7 @@ function AppRoutes() {
             </RequireRole>
           }
         />
+        <Route path="profile" element={<PartnerProfilePage />} />
       </Route>
 
       <Route

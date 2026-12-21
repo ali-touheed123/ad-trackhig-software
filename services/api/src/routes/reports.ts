@@ -3,7 +3,7 @@ import ExcelJS from 'exceljs';
 import type PDFDocumentType from 'pdfkit';
 import { z } from 'zod';
 import { enqueueMailOutbox, writeAuditLog } from '../db/scoped.js';
-import { redis } from '../lib/clients.js';
+import { pgPool, redis } from '../lib/clients.js';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
 import { ALLOWED_DIMENSIONS, ALLOWED_METRICS, statsService } from '../services/stats.js';
@@ -217,7 +217,71 @@ export async function reportRoutes(app: FastifyInstance) {
         pageSize: d.pageSize,
       });
 
-      return result;
+      // Enrich rows with Approved vs Unchecked (pending) conversion counts & Share %
+      const dim = d.groupBy.length === 1 ? d.groupBy[0] : null;
+      const splitMap = new Map<string, { approved: number; unchecked: number }>();
+      let totalApproved = 0;
+      let totalUnchecked = 0;
+
+      if (dim && ['offer', 'publisher', 'network', 'date'].includes(dim)) {
+        const expr =
+          dim === 'offer'
+            ? 'offer_id::text'
+            : dim === 'publisher'
+              ? 'publisher_id::text'
+              : dim === 'network'
+                ? 'network_id::text'
+                : "to_char(at at time zone $4, 'YYYY-MM-DD')";
+        const params: unknown[] = [auth.accountId, d.range.from, `${d.range.to}T23:59:59.999Z`];
+        if (dim === 'date') params.push(d.tz);
+        const convRes = await pgPool
+          .query(
+            `select ${expr} as dim_key,
+                    count(*) filter (where status = 'approved')::int as approved,
+                    count(*) filter (where status = 'pending')::int as unchecked
+             from public.conversions
+             where account_id = $1 and at >= $2::timestamptz and at <= $3::timestamptz
+             group by 1`,
+            params,
+          )
+          .catch(() => ({ rows: [] }));
+        for (const r of convRes.rows) {
+          const k = String(r.dim_key ?? '');
+          const app = Number(r.approved ?? 0);
+          const unchk = Number(r.unchecked ?? 0);
+          splitMap.set(k, { approved: app, unchecked: unchk });
+          totalApproved += app;
+          totalUnchecked += unchk;
+        }
+      }
+
+      const totalConvs = Math.max(1, Number(result.totals?.conversions ?? 0));
+      const enrichedRows = result.rows.map((row) => {
+        const key = dim ? String(row.dimensions[dim] ?? '') : '';
+        const split = splitMap.get(key);
+        const approved = split?.approved ?? row.conversions;
+        const unchecked = split?.unchecked ?? 0;
+        const sharePct =
+          Number(result.totals?.conversions ?? 0) > 0
+            ? Math.round((row.conversions / totalConvs) * 1000) / 10
+            : 0;
+        return {
+          ...row,
+          approvedConversions: approved,
+          uncheckedConversions: unchecked,
+          sharePct,
+        };
+      });
+
+      return {
+        ...result,
+        rows: enrichedRows,
+        totals: {
+          ...result.totals,
+          approvedConversions: totalApproved || Number(result.totals?.conversions ?? 0),
+          uncheckedConversions: totalUnchecked,
+        },
+      };
     },
   );
 

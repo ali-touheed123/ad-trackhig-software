@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   OFFER_DAYS,
+  OFFER_DEVICES,
   OFFER_REFERRERS,
   offerInputSchema,
   type OfferInput,
@@ -21,7 +22,28 @@ const COUNTRY_OPTIONS: SelectOption[] = [
   { id: 'CA', label: 'Canada', meta: 'CA' },
   { id: 'GB', label: 'United Kingdom', meta: 'GB' },
   { id: 'AU', label: 'Australia', meta: 'AU' },
+  { id: 'PK', label: 'Pakistan', meta: 'PK' },
+  { id: 'AE', label: 'United Arab Emirates', meta: 'AE' },
+  { id: 'DE', label: 'Germany', meta: 'DE' },
 ];
+
+const TIMEZONE_OPTIONS: string[] = (() => {
+  try {
+    const intlWithSupported = Intl as unknown as { supportedValuesOf?: (key: string) => string[] };
+    const vals = intlWithSupported.supportedValuesOf?.('timeZone');
+    if (vals?.length) return vals;
+  } catch {
+    // fallback below
+  }
+  return ['America/New_York', 'America/Los_Angeles', 'Asia/Karachi', 'Europe/London', 'UTC'];
+})();
+
+const DEVICE_LABELS: Record<(typeof OFFER_DEVICES)[number], string> = {
+  pc: 'Desktop',
+  android: 'Android',
+  ios: 'iOS',
+  tablet: 'Tablet',
+};
 
 export function OfferFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -52,11 +74,11 @@ export function OfferFormPage() {
     deviceUrls: { pc: '', android: '', ios: '', tablet: '' },
     overridePerDevice: false,
     landingPages: [],
-    revenueMinor: 3500,
-    payoutMinor: 2200,
+    revenueMinor: 0,
+    payoutMinor: 0,
     perCountryPayouts: [],
     currency: 'PKR',
-    timezone: 'America/New_York',
+    timezone: 'Asia/Karachi',
     days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
     expiresAt: null,
     filters: { proxyCheck: true, httpsOnly: false, allowSnapchatBrowser: false, uniqueClick: false },
@@ -328,7 +350,7 @@ export function OfferFormPage() {
           </div>
         </Card>
 
-        <Card title="Targeting & Assignments">
+        <Card title="Targeting & Schedule">
           <div className="flex flex-col gap-gutter-md">
             <MultiSelect
               label="Countries"
@@ -338,6 +360,132 @@ export function OfferFormPage() {
                 COUNTRY_OPTIONS.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()))
               }
             />
+
+            <div className="flex flex-col gap-1.5">
+              <label className="font-label text-label-sm">Devices</label>
+              <div className="flex flex-wrap gap-2">
+                {OFFER_DEVICES.map((dev) => {
+                  const selected = form.devices.includes(dev);
+                  return (
+                    <button
+                      key={dev}
+                      type="button"
+                      onClick={() => {
+                        const next = selected
+                          ? form.devices.filter((d) => d !== dev)
+                          : [...form.devices, dev];
+                        updateForm('devices', next.length ? next : [dev]);
+                      }}
+                      className={`px-3 py-1 rounded-md border text-label-sm transition-colors ${
+                        selected
+                          ? 'bg-primary-container text-primary-on-container border-primary'
+                          : 'bg-surface text-surface-variant border-outline-variant hover:bg-surface-container'
+                      }`}
+                    >
+                      {DEVICE_LABELS[dev]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="font-label text-label-sm">Schedule Days</label>
+                <div className="flex gap-1.5 text-label-sm">
+                  <button
+                    type="button"
+                    onClick={() => updateForm('days', [...OFFER_DAYS])}
+                    className="text-primary hover:underline"
+                  >
+                    Every day
+                  </button>
+                  <span>·</span>
+                  <button
+                    type="button"
+                    onClick={() => updateForm('days', ['mon', 'tue', 'wed', 'thu', 'fri'])}
+                    className="text-primary hover:underline"
+                  >
+                    Weekdays
+                  </button>
+                  <span>·</span>
+                  <button
+                    type="button"
+                    onClick={() => updateForm('days', ['sat', 'sun'])}
+                    className="text-primary hover:underline"
+                  >
+                    Weekends
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {OFFER_DAYS.map((day) => {
+                  const selected = form.days.includes(day);
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() => {
+                        const next = selected
+                          ? form.days.filter((d) => d !== day)
+                          : [...form.days, day];
+                        updateForm('days', next.length ? next : [day]);
+                      }}
+                      className={`px-2.5 py-1 rounded-md border text-label-sm capitalize transition-colors ${
+                        selected
+                          ? 'bg-primary-container text-primary-on-container border-primary'
+                          : 'bg-surface text-surface-variant border-outline-variant hover:bg-surface-container'
+                      }`}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div className="flex flex-col gap-1">
+                <label className="font-label text-label-sm">Timezone</label>
+                <select
+                  value={form.timezone}
+                  onChange={(e) => updateForm('timezone', e.target.value)}
+                  className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-body text-body-sm"
+                >
+                  {TIMEZONE_OPTIONS.map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                  <label className="font-label text-label-sm">Expires</label>
+                  <label className="inline-flex items-center gap-1.5 text-label-sm text-surface-variant cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!form.expiresAt}
+                      onChange={(e) =>
+                        updateForm('expiresAt', e.target.checked ? null : new Date(Date.now() + 30 * 86400_000).toISOString())
+                      }
+                    />
+                    <span>Never expires</span>
+                  </label>
+                </div>
+                {form.expiresAt && (
+                  <input
+                    type="datetime-local"
+                    value={form.expiresAt.slice(0, 16)}
+                    onChange={(e) =>
+                      updateForm('expiresAt', e.target.value ? new Date(e.target.value).toISOString() : null)
+                    }
+                    className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-mono text-mono-xs"
+                  />
+                )}
+              </div>
+            </div>
+
             <MultiSelect
               label="Assigned Publishers"
               value={form.publisherIds ?? []}
@@ -356,29 +504,60 @@ export function OfferFormPage() {
           </div>
         </Card>
 
-        <Card title="Money, Caps & Referrer">
+        <Card title="Money, Caps, Click Rules & Referrer">
           <div className="flex flex-col gap-gutter-md">
             <div className="grid grid-cols-2 gap-gutter-md">
               <div className="flex flex-col gap-1">
-                <label className="font-label text-label-sm">Revenue (minor units)</label>
+                <label className="font-label text-label-sm">Revenue (PKR)</label>
                 <input
                   type="number"
                   min={0}
-                  value={form.revenueMinor}
-                  onChange={(e) => updateForm('revenueMinor', Number(e.target.value))}
+                  step="0.01"
+                  value={Number((form.revenueMinor / 100).toFixed(2))}
+                  onChange={(e) => updateForm('revenueMinor', Math.round(Number(e.target.value || 0) * 100))}
                   className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-mono text-mono-sm tabular-nums"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="font-label text-label-sm">Payout (minor units)</label>
+                <label className="font-label text-label-sm">Payout (PKR)</label>
                 <input
                   type="number"
                   min={0}
-                  value={form.payoutMinor}
-                  onChange={(e) => updateForm('payoutMinor', Number(e.target.value))}
+                  step="0.01"
+                  value={Number((form.payoutMinor / 100).toFixed(2))}
+                  onChange={(e) => updateForm('payoutMinor', Math.round(Number(e.target.value || 0) * 100))}
                   className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-mono text-mono-sm tabular-nums"
                 />
               </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-gutter-sm pt-1">
+              {(
+                [
+                  ['proxyCheck', 'Proxy check', 'Block clicks above fraud score threshold'],
+                  ['httpsOnly', 'HTTPS only', 'Send visitors over HTTPS'],
+                  ['allowSnapchatBrowser', 'Allow Snapchat browser', 'Allow Snapchat in-app traffic'],
+                  ['uniqueClick', 'Unique clicks', 'Count 1 click per visitor & offer'],
+                ] as const
+              ).map(([key, title, desc]) => (
+                <label
+                  key={key}
+                  className="flex items-start gap-2 rounded-md border border-outline-variant p-2 cursor-pointer hover:bg-surface-low"
+                >
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={Boolean(form.filters[key])}
+                    onChange={(e) =>
+                      updateForm('filters', { ...form.filters, [key]: e.target.checked })
+                    }
+                  />
+                  <span className="flex flex-col">
+                    <span className="font-label text-label-sm text-surface-on-surface">{title}</span>
+                    <span className="font-body text-xs text-surface-variant">{desc}</span>
+                  </span>
+                </label>
+              ))}
             </div>
 
             <div className="grid grid-cols-4 gap-gutter-xs">

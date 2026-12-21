@@ -14,8 +14,10 @@ import { Button, DateRangePicker, Drawer, Icon } from '../components/ui';
 const PARTNER_NAV = [
   { to: '/partner', key: 'nav.partner.dashboard', icon: 'dashboard', end: true },
   { to: '/partner/offers', key: 'nav.partner.offers', icon: 'layers', end: false },
+  { to: '/partner/sub-publishers', key: 'nav.partner.subPublishers', icon: 'group', end: false },
   { to: '/partner/reports', key: 'nav.partner.reports', icon: 'bar_chart', end: false },
   { to: '/partner/payments', key: 'nav.partner.payments', icon: 'payments', end: false },
+  { to: '/partner/profile', key: 'nav.partner.profile', icon: 'person', end: false },
 ];
 
 interface PartnerNotif {
@@ -68,7 +70,9 @@ export function PartnerLayout() {
 
           <nav aria-label="Partner navigation" className="hidden md:flex items-center gap-1">
             {PARTNER_NAV.filter(
-              (item) => item.to !== '/partner/payments' || user?.role !== 'sub_publisher',
+              (item) =>
+                (item.to !== '/partner/payments' && item.to !== '/partner/sub-publishers') ||
+                user?.role !== 'sub_publisher',
             ).map((item) => (
               <NavLink
                 key={item.to}

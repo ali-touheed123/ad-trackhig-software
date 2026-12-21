@@ -16,9 +16,11 @@ import {
 const ALL_DIMS = ['date', 'offer', 'publisher', 'network', 'country', 'device', 'os', 'sub1'] as const;
 
 const PRESETS = [
-  { label: 'Offer × Publisher', groupBy: ['offer', 'publisher'] },
+  { label: 'Networks Report', groupBy: ['network'] },
+  { label: 'Offers Report', groupBy: ['offer'] },
+  { label: 'Publishers Report', groupBy: ['publisher'] },
   { label: 'Daily Margin', groupBy: ['date'] },
-  { label: 'Network Breakdown', groupBy: ['network'] },
+  { label: 'Offer × Publisher', groupBy: ['offer', 'publisher'] },
   { label: 'Mobile vs Desktop', groupBy: ['device'] },
 ];
 
@@ -27,6 +29,9 @@ interface ReportRow {
   clicks: number;
   uniqueClicks: number;
   conversions: number;
+  approvedConversions?: number;
+  uncheckedConversions?: number;
+  sharePct?: number;
   cr: number;
   revenueMinor: number;
   payoutMinor: number;
@@ -130,7 +135,25 @@ export function ReportsPage() {
     })),
     { accessorKey: 'clicks', header: 'Clicks', meta: { align: 'end' } },
     { accessorKey: 'uniqueClicks', header: 'Unique', meta: { align: 'end' } },
-    { accessorKey: 'conversions', header: 'Conv.', meta: { align: 'end' } },
+    {
+      accessorKey: 'approvedConversions',
+      header: 'Approved',
+      meta: { align: 'end' },
+      cell: ({ row }) => row.original.approvedConversions ?? row.original.conversions,
+    },
+    {
+      accessorKey: 'uncheckedConversions',
+      header: 'Unchecked',
+      meta: { align: 'end' },
+      cell: ({ row }) => row.original.uncheckedConversions ?? 0,
+    },
+    { accessorKey: 'conversions', header: 'Total Conv.', meta: { align: 'end' } },
+    {
+      accessorKey: 'sharePct',
+      header: 'Share %',
+      meta: { align: 'end' },
+      cell: ({ row }) => `${(row.original.sharePct ?? 0).toFixed(1)}%`,
+    },
     {
       accessorKey: 'cr',
       header: 'CR %',

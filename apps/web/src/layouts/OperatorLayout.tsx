@@ -15,10 +15,12 @@ const NAV_ITEMS = [
   { to: '/app', key: 'nav.overview', icon: 'dashboard', end: true },
   { to: '/app/offers', key: 'nav.offers', icon: 'layers', end: false },
   { to: '/app/networks', key: 'nav.networks', icon: 'hub', end: false },
+  { to: '/app/domains', key: 'nav.domains', icon: 'language', end: false },
   { to: '/app/publishers', key: 'nav.publishers', icon: 'group', end: false },
   { to: '/app/traffic', key: 'nav.traffic', icon: 'swap_calls', end: false },
   { to: '/app/reports', key: 'nav.reports', icon: 'bar_chart', end: false },
   { to: '/app/finance', key: 'nav.finance', icon: 'account_balance_wallet', end: false },
+  { to: '/app/notifications', key: 'nav.notifications', icon: 'notifications', end: false },
   { to: '/app/settings', key: 'nav.settings', icon: 'settings', end: false },
 ];
 

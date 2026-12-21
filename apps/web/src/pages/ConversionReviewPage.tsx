@@ -53,6 +53,14 @@ export function ConversionReviewPage() {
   });
   const [statusTab, setStatusTab] = useState('pending');
   const [fraudBucket, setFraudBucket] = useState('');
+  const [offerFilter, setOfferFilter] = useState('');
+  const [publisherFilter, setPublisherFilter] = useState('');
+  const [networkFilter, setNetworkFilter] = useState('');
+  const [filterOpts, setFilterOpts] = useState<{
+    offers: Array<{ id: string; name: string }>;
+    publishers: Array<{ id: string; name: string }>;
+    networks: Array<{ id: string; name: string }>;
+  }>({ offers: [], publishers: [], networks: [] });
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -71,6 +79,16 @@ export function ConversionReviewPage() {
     deviceMatch: boolean;
   } | null>(null);
 
+  useEffect(() => {
+    Promise.all([
+      apiRequest<{ data: Array<{ id: string; name: string }> }>('/offers?pageSize=100').catch(() => ({ data: [] })),
+      apiRequest<{ data: Array<{ id: string; name: string }> }>('/publishers?pageSize=100').catch(() => ({ data: [] })),
+      apiRequest<{ data: Array<{ id: string; name: string }> }>('/networks?pageSize=100').catch(() => ({ data: [] })),
+    ]).then(([o, p, n]) => {
+      setFilterOpts({ offers: o.data, publishers: p.data, networks: n.data });
+    });
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -81,6 +99,9 @@ export function ConversionReviewPage() {
         status: statusTab,
       });
       if (fraudBucket) params.set('fraudBucket', fraudBucket);
+      if (offerFilter) params.set('offerId', offerFilter);
+      if (publisherFilter) params.set('publisherId', publisherFilter);
+      if (networkFilter) params.set('networkId', networkFilter);
       if (q) params.set('q', q);
       const res = await apiRequest<{
         data: ConversionRow[];
@@ -95,7 +116,26 @@ export function ConversionReviewPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusTab, fraudBucket, q]);
+  }, [page, statusTab, fraudBucket, offerFilter, publisherFilter, networkFilter, q]);
+
+  const exportCsv = () => {
+    const header = ['id', 'click_id', 'at', 'offer', 'publisher', 'status', 'payout_minor', 'revenue_minor', 'fraud_score'];
+    const lines = [
+      header.join(','),
+      ...rows.map((r) =>
+        [r.id, r.click_id, r.at, r.offers?.name ?? '', r.publishers?.name ?? '', r.status, r.payout_minor, r.revenue_minor, r.fraud_score]
+          .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
+          .join(','),
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `conversions-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   useEffect(() => {
     void load();
@@ -225,8 +265,38 @@ export function ConversionReviewPage() {
           ]}
         />
 
-        <div className="flex items-center gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
           <SearchInput value={q} onChange={setQ} placeholder="Search click or txn ID…" />
+          <select
+            value={offerFilter}
+            onChange={(e) => { setPage(1); setOfferFilter(e.target.value); }}
+            className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm max-w-[160px]"
+          >
+            <option value="">All offers</option>
+            {filterOpts.offers.map((o) => (
+              <option key={o.id} value={o.id}>{o.name}</option>
+            ))}
+          </select>
+          <select
+            value={publisherFilter}
+            onChange={(e) => { setPage(1); setPublisherFilter(e.target.value); }}
+            className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm max-w-[150px]"
+          >
+            <option value="">All publishers</option>
+            {filterOpts.publishers.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          <select
+            value={networkFilter}
+            onChange={(e) => { setPage(1); setNetworkFilter(e.target.value); }}
+            className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm max-w-[150px]"
+          >
+            <option value="">All networks</option>
+            {filterOpts.networks.map((n) => (
+              <option key={n.id} value={n.id}>{n.name}</option>
+            ))}
+          </select>
           <select
             value={fraudBucket}
             onChange={(e) => setFraudBucket(e.target.value)}
@@ -237,6 +307,9 @@ export function ConversionReviewPage() {
             <option value="medium">Medium (30–69)</option>
             <option value="low">Low (&lt;30)</option>
           </select>
+          <Button size="sm" variant="secondary" onClick={exportCsv}>
+            Export CSV
+          </Button>
         </div>
       </div>
 

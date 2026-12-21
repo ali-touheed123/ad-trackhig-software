@@ -59,6 +59,16 @@ export function ClicksLogPage() {
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [offerFilter, setOfferFilter] = useState('');
+  const [publisherFilter, setPublisherFilter] = useState('');
+  const [networkFilter, setNetworkFilter] = useState('');
+  const [countryFilter, setCountryFilter] = useState('');
+  const [deviceFilter, setDeviceFilter] = useState('');
+  const [filterOpts, setFilterOpts] = useState<{
+    offers: Array<{ id: string; name: string }>;
+    publishers: Array<{ id: string; name: string }>;
+    networks: Array<{ id: string; name: string }>;
+  }>({ offers: [], publishers: [], networks: [] });
   const [streaming, setStreaming] = useState(false);
   const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState<ClickRow | null>(null);
@@ -69,6 +79,16 @@ export function ClicksLogPage() {
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
+  useEffect(() => {
+    Promise.all([
+      apiRequest<{ data: Array<{ id: string; name: string }> }>('/offers?pageSize=100').catch(() => ({ data: [] })),
+      apiRequest<{ data: Array<{ id: string; name: string }> }>('/publishers?pageSize=100').catch(() => ({ data: [] })),
+      apiRequest<{ data: Array<{ id: string; name: string }> }>('/networks?pageSize=100').catch(() => ({ data: [] })),
+    ]).then(([o, p, n]) => {
+      setFilterOpts({ offers: o.data, publishers: p.data, networks: n.data });
+    });
+  }, []);
+
   const loadClicks = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -76,6 +96,11 @@ export function ClicksLogPage() {
       const params = new URLSearchParams({ pageSize: '50', from: range.from, to: range.to });
       if (q) params.set('clickId', q);
       if (statusFilter) params.set('status', statusFilter);
+      if (offerFilter) params.set('offerId', offerFilter);
+      if (publisherFilter) params.set('publisherId', publisherFilter);
+      if (networkFilter) params.set('networkId', networkFilter);
+      if (countryFilter) params.set('country', countryFilter);
+      if (deviceFilter) params.set('device', deviceFilter);
       const res = await apiRequest<{ data: ClickRow[] }>(`/clicks?${params.toString()}`);
       setRows(res.data);
     } catch (err) {
@@ -83,7 +108,26 @@ export function ClicksLogPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, statusFilter, range.from, range.to]);
+  }, [q, statusFilter, offerFilter, publisherFilter, networkFilter, countryFilter, deviceFilter, range.from, range.to]);
+
+  const exportClicksCsv = () => {
+    const header = ['click_id', 'at', 'offer_id', 'publisher_id', 'ip', 'country', 'device', 'os', 'browser', 'fraud_score', 'status'];
+    const lines = [
+      header.join(','),
+      ...rows.map((r) =>
+        [r.click_id, r.at, r.offer_id, r.publisher_id, r.ip, r.country, r.device, r.os, r.browser, r.fraud_score, r.status]
+          .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
+          .join(','),
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `clicks-${range.from}-${range.to}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const loadActivity = useCallback(async () => {
     setLoading(true);
@@ -277,6 +321,59 @@ export function ClicksLogPage() {
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <SearchInput value={q} onChange={setQ} placeholder="Filter by click ID…" />
             <select
+              value={offerFilter}
+              onChange={(e) => setOfferFilter(e.target.value)}
+              className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm max-w-[160px]"
+            >
+              <option value="">All offers</option>
+              {filterOpts.offers.map((o) => (
+                <option key={o.id} value={o.id}>{o.name}</option>
+              ))}
+            </select>
+            <select
+              value={publisherFilter}
+              onChange={(e) => setPublisherFilter(e.target.value)}
+              className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm max-w-[150px]"
+            >
+              <option value="">All publishers</option>
+              {filterOpts.publishers.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+            <select
+              value={networkFilter}
+              onChange={(e) => setNetworkFilter(e.target.value)}
+              className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm max-w-[150px]"
+            >
+              <option value="">All networks</option>
+              {filterOpts.networks.map((n) => (
+                <option key={n.id} value={n.id}>{n.name}</option>
+              ))}
+            </select>
+            <select
+              value={countryFilter}
+              onChange={(e) => setCountryFilter(e.target.value)}
+              className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm"
+            >
+              <option value="">All countries</option>
+              <option value="US">US</option>
+              <option value="CA">CA</option>
+              <option value="GB">GB</option>
+              <option value="AU">AU</option>
+              <option value="PK">PK</option>
+            </select>
+            <select
+              value={deviceFilter}
+              onChange={(e) => setDeviceFilter(e.target.value)}
+              className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm"
+            >
+              <option value="">All devices</option>
+              <option value="pc">Desktop</option>
+              <option value="android">Android</option>
+              <option value="ios">iOS</option>
+              <option value="tablet">Tablet</option>
+            </select>
+            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="h-8 rounded-md bg-surface border border-outline-variant px-2 font-body text-body-sm"
@@ -286,6 +383,9 @@ export function ClicksLogPage() {
               <option value="blocked">Blocked</option>
               <option value="converted">Converted</option>
             </select>
+            <Button size="sm" variant="secondary" onClick={exportClicksCsv}>
+              Export CSV
+            </Button>
             <Button
               size="sm"
               variant={streaming ? 'primary' : 'secondary'}

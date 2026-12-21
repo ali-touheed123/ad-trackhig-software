@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatMoney } from '@brand-analytics/shared';
 import { apiRequest, getStoredToken } from '../lib/api';
 import { useRange } from '../stores/useRange';
@@ -77,6 +78,8 @@ export function OverviewPage() {
   const [error, setError] = useState<string | null>(null);
   const [granularity, setGranularity] = useState<'date' | 'hour'>('date');
   const [chartMetric, setChartMetric] = useState<'clicks' | 'conversions' | 'revenueMinor' | 'profitMinor'>('clicks');
+  const [offerQuery, setOfferQuery] = useState('');
+  const [pubQuery, setPubQuery] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -236,41 +239,90 @@ export function OverviewPage() {
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-xl">
-            <Card title="Top Offers">
+            <Card
+              title="Top Offers"
+              action={
+                <Link to="/app/offers" className="text-label-sm text-primary hover:underline">
+                  All →
+                </Link>
+              }
+            >
+              <input
+                type="search"
+                value={offerQuery}
+                onChange={(e) => setOfferQuery(e.target.value)}
+                placeholder="Name or ID…"
+                className="w-full mb-2 rounded-md bg-surface border border-outline-variant px-2 py-1 font-body text-body-sm"
+              />
               <div className="divide-y divide-outline-variant text-body-sm">
                 {data.topOffers.length === 0 ? (
                   <p className="text-surface-variant py-4">No offer traffic in this range.</p>
                 ) : (
-                  data.topOffers.map((o) => (
-                    <div key={o.offerId} className="py-2 flex items-center justify-between gap-2">
-                      <span className="truncate font-label text-surface-on-surface">{o.name}</span>
-                      <span className="font-mono text-mono-xs tabular-nums shrink-0">
-                        {o.clicks.toLocaleString()} clk · {formatMoney(o.revenueMinor, 'PKR')}
-                      </span>
-                    </div>
-                  ))
+                  data.topOffers
+                    .filter(
+                      (o) =>
+                        !offerQuery.trim() ||
+                        o.name.toLowerCase().includes(offerQuery.toLowerCase()) ||
+                        o.displayCode.toLowerCase().includes(offerQuery.toLowerCase()),
+                    )
+                    .map((o) => (
+                      <div key={o.offerId} className="py-2 flex items-center justify-between gap-2">
+                        <span className="truncate font-label text-surface-on-surface">{o.name}</span>
+                        <span className="font-mono text-mono-xs tabular-nums shrink-0">
+                          {o.clicks.toLocaleString()} clk · {formatMoney(o.revenueMinor, 'PKR')}
+                        </span>
+                      </div>
+                    ))
                 )}
               </div>
             </Card>
 
-            <Card title="Top Publishers">
+            <Card
+              title="Top Publishers"
+              action={
+                <Link to="/app/publishers" className="text-label-sm text-primary hover:underline">
+                  All →
+                </Link>
+              }
+            >
+              <input
+                type="search"
+                value={pubQuery}
+                onChange={(e) => setPubQuery(e.target.value)}
+                placeholder="Name or ID…"
+                className="w-full mb-2 rounded-md bg-surface border border-outline-variant px-2 py-1 font-body text-body-sm"
+              />
               <div className="divide-y divide-outline-variant text-body-sm">
                 {data.topPublishers.length === 0 ? (
                   <p className="text-surface-variant py-4">No publisher traffic in this range.</p>
                 ) : (
-                  data.topPublishers.map((p) => (
-                    <div key={p.publisherId} className="py-2 flex items-center justify-between gap-2">
-                      <span className="truncate font-label text-surface-on-surface">{p.name}</span>
-                      <span className="font-mono text-mono-xs tabular-nums shrink-0">
-                        {p.clicks.toLocaleString()} clk · {formatMoney(p.payoutMinor, 'PKR')}
-                      </span>
-                    </div>
-                  ))
+                  data.topPublishers
+                    .filter(
+                      (p) =>
+                        !pubQuery.trim() ||
+                        p.name.toLowerCase().includes(pubQuery.toLowerCase()) ||
+                        p.displayCode.toLowerCase().includes(pubQuery.toLowerCase()),
+                    )
+                    .map((p) => (
+                      <div key={p.publisherId} className="py-2 flex items-center justify-between gap-2">
+                        <span className="truncate font-label text-surface-on-surface">{p.name}</span>
+                        <span className="font-mono text-mono-xs tabular-nums shrink-0">
+                          {p.clicks.toLocaleString()} clk · {formatMoney(p.payoutMinor, 'PKR')}
+                        </span>
+                      </div>
+                    ))
                 )}
               </div>
             </Card>
 
-            <Card title="Alerts">
+            <Card
+              title="Traffic & Alerts"
+              action={
+                <Link to="/app/traffic" className="text-label-sm text-primary hover:underline">
+                  Latest clicks &amp; conv →
+                </Link>
+              }
+            >
               <div className="flex flex-col gap-gutter-sm text-body-sm">
                 <div className="flex items-center justify-between">
                   <span>Expiring offers (≤3d)</span>

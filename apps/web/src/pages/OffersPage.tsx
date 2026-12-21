@@ -33,6 +33,8 @@ interface OfferRow {
   payout_minor: number;
   currency: string;
   days: string[];
+  timezone?: string;
+  expires_at?: string | null;
   caps: { daily: number; weekly: number; monthly: number; total: number };
   networks?: { name: string } | null;
   domains?: { name: string } | null;
@@ -236,7 +238,18 @@ export function OffersPage() {
       accessorKey: 'payout_minor',
       header: 'Payout',
       meta: { align: 'end' },
-      cell: ({ row }) => formatMoney(row.original.payout_minor, row.original.currency),
+      cell: ({ row }) => formatMoney(row.original.payout_minor, row.original.currency || 'PKR'),
+    },
+    {
+      accessorKey: 'expires_at',
+      header: 'Expires',
+      cell: ({ row }) =>
+        row.original.expires_at ? new Date(row.original.expires_at).toLocaleDateString() : 'Never',
+    },
+    {
+      accessorKey: 'timezone',
+      header: 'Timezone',
+      cell: ({ row }) => <span className="font-mono text-mono-xs">{row.original.timezone || '—'}</span>,
     },
     {
       id: 'clicks',

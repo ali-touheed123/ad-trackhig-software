@@ -16,6 +16,7 @@ const createPublisherSchema = z.object({
   name: z.string().min(2).max(120),
   company: z.string().max(120).default(''),
   email: z.string().email(),
+  password: z.string().min(8).max(128).optional().or(z.literal('')),
   type: z.enum(['publisher', 'sub_publisher']).default('publisher'),
   parentPublisherId: z.string().uuid().nullable().optional(),
   canAddSubPublishers: z.boolean().default(false),
@@ -168,13 +169,18 @@ export async function publisherRoutes(app: FastifyInstance) {
         });
       }
 
-      // 3. Create Supabase Auth user (pending until invite accepted)
-      const tempPw = crypto.randomBytes(24).toString('hex');
+      // 3. Create Supabase Auth user (active if password set by admin, otherwise pending invite)
+      const explicitPw = parsed.data.password?.trim() || '';
+      const hasExplicitPw = explicitPw.length >= 8;
+      const tempPw = hasExplicitPw ? explicitPw : crypto.randomBytes(24).toString('hex');
+      const initialStatus = hasExplicitPw ? 'active' : 'pending';
+
       const { data: createdAuth, error: authErr } = await supabaseAdmin.auth.admin.createUser({
         email,
         password: tempPw,
-        email_confirm: false,
-        app_metadata: { account_id: auth.accountId, role: parsed.data.type },
+        email_confirm: hasExplicitPw,
+        app_metadata: { account_id: auth.accountId, user_role: parsed.data.type },
+        user_metadata: { name: parsed.data.name },
       });
       if (authErr || !createdAuth.user) {
         return reply.code(400).send({
@@ -188,7 +194,7 @@ export async function publisherRoutes(app: FastifyInstance) {
         email,
         name: parsed.data.name,
         role: parsed.data.type,
-        status: 'pending',
+        status: initialStatus,
       });
 
       const { count: totalPubs } = await supabaseAdmin
@@ -209,7 +215,7 @@ export async function publisherRoutes(app: FastifyInstance) {
           email,
           type: parsed.data.type,
           parent_publisher_id: parsed.data.parentPublisherId ?? null,
-          status: 'pending',
+          status: initialStatus,
           can_add_sub_publishers: parsed.data.canAddSubPublishers,
           default_postback_url: parsed.data.defaultPostbackUrl,
           notes: parsed.data.notes,
@@ -243,15 +249,17 @@ export async function publisherRoutes(app: FastifyInstance) {
         );
       }
 
-      const inviteToken = crypto.randomBytes(24).toString('hex');
-      const inviteLink = `${env.corsOrigin}/accept-invite?token=${inviteToken}`;
-      await enqueueMailOutbox({
-        accountId: auth.accountId!,
-        toEmail: email,
-        subject: 'You are invited to Brand Analytics Partner Portal',
-        body: `Accept your invite: ${inviteLink}`,
-        meta: { type: 'publisher_invite', userId: createdAuth.user.id, publisherId: pub.id, inviteToken, used: false },
-      });
+      if (!hasExplicitPw) {
+        const inviteToken = crypto.randomBytes(24).toString('hex');
+        const inviteLink = `${env.corsOrigin}/accept-invite?token=${inviteToken}`;
+        await enqueueMailOutbox({
+          accountId: auth.accountId!,
+          toEmail: email,
+          subject: 'You are invited to Brand Analytics Partner Portal',
+          body: `Accept your invite: ${inviteLink}`,
+          meta: { type: 'publisher_invite', userId: createdAuth.user.id, publisherId: pub.id, inviteToken, used: false },
+        });
+      }
 
       await writeAuditLog({
         accountId: auth.accountId,

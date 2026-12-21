@@ -2,16 +2,26 @@ import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { loadJose } from '../lib/jose.js';
 import { enqueueMailOutbox } from '../db/scoped.js';
-import { pgPool } from '../lib/clients.js';
+import { clickhouse, pgPool } from '../lib/clients.js';
 import { env } from '../lib/env.js';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
 import { statsService } from '../services/stats.js';
 
+const jwtSecretKey = new TextEncoder().encode(env.supabaseJwtSecret);
+
 const createSubPubSchema = z.object({
   name: z.string().min(2).max(120),
   email: z.string().email(),
+  password: z.string().min(8).max(128).optional().or(z.literal('')),
+});
+
+const partnerProfileSchema = z.object({
+  name: z.string().min(2).max(120).optional(),
+  defaultPostbackUrl: z.string().max(500).optional(),
+  newPassword: z.string().min(8).max(128).optional().or(z.literal('')),
 });
 
 export async function partnerRoutes(app: FastifyInstance) {
@@ -244,24 +254,212 @@ export async function partnerRoutes(app: FastifyInstance) {
         filters: { publisherId: auth.publisherId },
       });
 
+      const splitMap = new Map<string, { approved: number; unchecked: number }>();
+      let totalApproved = 0;
+      let totalUnchecked = 0;
+      if (dim === 'offer' || dim === 'date') {
+        const expr = dim === 'offer' ? 'offer_id::text' : "to_char(at at time zone $5, 'YYYY-MM-DD')";
+        const params: unknown[] = [auth.accountId, auth.publisherId, from, `${to}T23:59:59.999Z`];
+        if (dim === 'date') params.push(tz);
+        const convRes = await pgPool
+          .query(
+            `select ${expr} as dim_key,
+                    count(*) filter (where status = 'approved')::int as approved,
+                    count(*) filter (where status = 'pending')::int as unchecked
+             from public.conversions
+             where account_id = $1 and publisher_id = $2 and at >= $3::timestamptz and at <= $4::timestamptz
+             group by 1`,
+            params,
+          )
+          .catch(() => ({ rows: [] }));
+        for (const r of convRes.rows) {
+          const app = Number(r.approved ?? 0);
+          const unchk = Number(r.unchecked ?? 0);
+          splitMap.set(String(r.dim_key ?? ''), { approved: app, unchecked: unchk });
+          totalApproved += app;
+          totalUnchecked += unchk;
+        }
+      }
+
+      const totalConvs = Math.max(1, Number(res.totals.conversions ?? 0));
       // Strip revenueMinor, profitMinor, marginPct, epcMinor-based-on-revenue on the server
       return {
-        rows: res.rows.map((r) => ({
-          dimensions: r.dimensions,
-          clicks: r.clicks,
-          conversions: r.conversions,
-          cr: r.cr,
-          epcMinor: r.clicks > 0 ? Math.round(r.payoutMinor / r.clicks) : 0,
-          earningsMinor: r.payoutMinor,
-        })),
+        rows: res.rows.map((r) => {
+          const split = splitMap.get(String(r.dimensions[dim] ?? ''));
+          return {
+            dimensions: r.dimensions,
+            clicks: r.clicks,
+            conversions: r.conversions,
+            approvedConversions: split?.approved ?? r.conversions,
+            uncheckedConversions: split?.unchecked ?? 0,
+            sharePct: res.totals.conversions > 0 ? Math.round((r.conversions / totalConvs) * 1000) / 10 : 0,
+            cr: r.cr,
+            epcMinor: r.clicks > 0 ? Math.round(r.payoutMinor / r.clicks) : 0,
+            earningsMinor: r.payoutMinor,
+          };
+        }),
         totals: {
           clicks: res.totals.clicks,
           conversions: res.totals.conversions,
+          approvedConversions: totalApproved || res.totals.conversions,
+          uncheckedConversions: totalUnchecked,
           cr: res.totals.cr,
           epcMinor: res.totals.clicks > 0 ? Math.round(res.totals.payoutMinor / res.totals.clicks) : 0,
           earningsMinor: res.totals.payoutMinor,
         },
       };
+    },
+  );
+
+  app.get(
+    '/partner/clicks',
+    { preHandler: [requireAuth, requirePermission('partner:portal')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      if (!auth.accountId || !auth.publisherId) {
+        return reply.code(400).send({ error: { code: 'MISSING_PUBLISHER', message: 'Publisher profile required' } });
+      }
+      const q = req.query as {
+        offerId?: string;
+        country?: string;
+        device?: string;
+        status?: string;
+        from?: string;
+        to?: string;
+      };
+      const params: unknown[] = [auth.accountId, auth.publisherId];
+      const conds = ['account_id = $1', 'publisher_id = $2'];
+      if (q.offerId) {
+        params.push(q.offerId);
+        conds.push(`offer_id = $${params.length}`);
+      }
+      if (q.country) {
+        params.push(q.country.toUpperCase());
+        conds.push(`country = $${params.length}`);
+      }
+      if (q.device) {
+        params.push(q.device);
+        conds.push(`device = $${params.length}`);
+      }
+      if (q.status) {
+        params.push(q.status);
+        conds.push(`status = $${params.length}`);
+      }
+      if (q.from) {
+        params.push(q.from);
+        conds.push(`at >= $${params.length}::timestamptz`);
+      }
+      if (q.to) {
+        params.push(`${q.to}T23:59:59.999Z`);
+        conds.push(`at <= $${params.length}::timestamptz`);
+      }
+
+      if (process.env.CLICKHOUSE_URL) {
+        try {
+          const chConds = ['account_id = {accountId:String}', 'publisher_id = {publisherId:String}'];
+          const chParams: Record<string, unknown> = { accountId: auth.accountId, publisherId: auth.publisherId };
+          if (q.offerId) { chConds.push('offer_id = {offerId:String}'); chParams.offerId = q.offerId; }
+          if (q.country) { chConds.push('country = {country:String}'); chParams.country = q.country.toUpperCase(); }
+          if (q.device) { chConds.push('device = {device:String}'); chParams.device = q.device; }
+          if (q.status) { chConds.push('status = {status:String}'); chParams.status = q.status; }
+          if (q.from) { chConds.push('at >= parseDateTime64BestEffort({from:String})'); chParams.from = q.from; }
+          if (q.to) { chConds.push('at <= parseDateTime64BestEffort({to:String})'); chParams.to = `${q.to}T23:59:59.999Z`; }
+          const rs = await clickhouse.query({
+            query: `SELECT click_id, offer_id, at, IPv6NumToString(ip) AS ip, country, device, os, browser, status
+                    FROM brand_analytics.click_events WHERE ${chConds.join(' AND ')}
+                    ORDER BY at DESC LIMIT 50`,
+            query_params: chParams,
+            format: 'JSONEachRow',
+          });
+          return { data: await rs.json() };
+        } catch {
+          // fallback to Postgres
+        }
+      }
+
+      const pgRes = await pgPool
+        .query(
+          `select click_id, offer_id, at, ip, country, device, os, browser, status
+           from public.click_events
+           where ${conds.join(' and ')}
+           order by at desc
+           limit 50`,
+          params,
+        )
+        .catch(() => ({ rows: [] }));
+      return { data: pgRes.rows };
+    },
+  );
+
+  app.get(
+    '/partner/conversions',
+    { preHandler: [requireAuth, requirePermission('partner:portal')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      if (!auth.accountId || !auth.publisherId) {
+        return reply.code(400).send({ error: { code: 'MISSING_PUBLISHER', message: 'Publisher profile required' } });
+      }
+      const q = req.query as { offerId?: string; status?: string };
+      let query = supabaseAdmin
+        .from('conversions')
+        .select('id, click_id, status, payout_minor, currency, at, offers(name, display_code)')
+        .eq('account_id', auth.accountId)
+        .eq('publisher_id', auth.publisherId)
+        .order('at', { ascending: false })
+        .limit(50);
+      if (q.offerId) query = query.eq('offer_id', q.offerId);
+      if (q.status) query = query.eq('status', q.status);
+      const { data, error } = await query;
+      if (error) throw error;
+      return { data: data ?? [] };
+    },
+  );
+
+  app.get(
+    '/partner/profile',
+    { preHandler: [requireAuth, requirePermission('partner:portal')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      if (!auth.publisherId) {
+        return reply.code(400).send({ error: { code: 'MISSING_PUBLISHER', message: 'Publisher profile required' } });
+      }
+      const { data } = await supabaseAdmin
+        .from('publishers')
+        .select('id, display_code, name, email, default_postback_url, type')
+        .eq('id', auth.publisherId)
+        .single();
+      return { profile: data };
+    },
+  );
+
+  app.patch(
+    '/partner/profile',
+    { preHandler: [requireAuth, requirePermission('partner:portal')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      const parsed = partnerProfileSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return reply.code(400).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid profile data' } });
+      }
+      const patch: Record<string, unknown> = {};
+      if (parsed.data.name) patch.name = parsed.data.name;
+      if (parsed.data.defaultPostbackUrl !== undefined) patch.default_postback_url = parsed.data.defaultPostbackUrl;
+
+      if (Object.keys(patch).length > 0) {
+        await supabaseAdmin.from('publishers').update(patch).eq('id', auth.publisherId!);
+        if (parsed.data.name) {
+          await supabaseAdmin.from('users').update({ name: parsed.data.name }).eq('id', auth.userId);
+        }
+      }
+      if (parsed.data.newPassword && parsed.data.newPassword.length >= 8) {
+        const { error: pwErr } = await supabaseAdmin.auth.admin.updateUserById(auth.userId, {
+          password: parsed.data.newPassword,
+        });
+        if (pwErr) {
+          return reply.code(400).send({ error: { code: 'PASSWORD_UPDATE_FAILED', message: pwErr.message } });
+        }
+      }
+      return { ok: true };
     },
   );
 
@@ -272,11 +470,71 @@ export async function partnerRoutes(app: FastifyInstance) {
       const auth = req.auth!;
       const { data } = await supabaseAdmin
         .from('publishers')
-        .select('id, public_id, display_code, name, email, status, last_active_at')
+        .select('id, public_id, display_code, name, email, status, last_active_at, created_at')
         .eq('account_id', auth.accountId!)
         .eq('parent_publisher_id', auth.publisherId!)
         .order('created_at', { ascending: false });
       return { data: data ?? [] };
+    },
+  );
+
+  app.patch(
+    '/partner/sub-publishers/:id',
+    { preHandler: [requireAuth, requirePermission('partner:sub_publishers')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      const { id } = req.params as { id: string };
+      const body = (req.body ?? {}) as { status?: 'active' | 'paused' };
+      if (body.status !== 'active' && body.status !== 'paused') {
+        return reply.code(400).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid status' } });
+      }
+      const { data, error } = await supabaseAdmin
+        .from('publishers')
+        .update({ status: body.status })
+        .eq('account_id', auth.accountId!)
+        .eq('parent_publisher_id', auth.publisherId!)
+        .eq('id', id)
+        .select('*')
+        .maybeSingle();
+      if (error || !data) return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Sub-publisher not found' } });
+      if (data.user_id) {
+        await supabaseAdmin.from('users').update({ status: body.status }).eq('id', data.user_id);
+      }
+      return { subPublisher: data };
+    },
+  );
+
+  app.post(
+    '/partner/sub-publishers/:id/login-as',
+    { preHandler: [requireAuth, requirePermission('partner:sub_publishers')] },
+    async (req, reply) => {
+      const auth = req.auth!;
+      const { id } = req.params as { id: string };
+      const { data: subPub } = await supabaseAdmin
+        .from('publishers')
+        .select('id, user_id, email, name, type')
+        .eq('account_id', auth.accountId!)
+        .eq('parent_publisher_id', auth.publisherId!)
+        .eq('id', id)
+        .maybeSingle();
+      if (!subPub || !subPub.user_id) {
+        return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Sub-publisher user not found' } });
+      }
+      const { SignJWT } = await loadJose();
+      const accessToken = await new SignJWT({
+        sub: subPub.user_id,
+        email: subPub.email,
+        role: 'authenticated',
+        aal: 'aal2',
+        account_id: auth.accountId,
+        user_role: 'sub_publisher',
+        impersonated_by: auth.email,
+      })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(jwtSecretKey);
+      return { accessToken };
     },
   );
 
@@ -299,12 +557,17 @@ export async function partnerRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid sub-publisher fields' } });
       }
       const email = parsed.data.email.trim().toLowerCase();
-      const tempPw = crypto.randomBytes(24).toString('hex');
+      const explicitPw = parsed.data.password?.trim() || '';
+      const hasExplicitPw = explicitPw.length >= 8;
+      const tempPw = hasExplicitPw ? explicitPw : crypto.randomBytes(24).toString('hex');
+      const initialStatus = hasExplicitPw ? 'active' : 'pending';
+
       const { data: createdAuth, error: authErr } = await supabaseAdmin.auth.admin.createUser({
         email,
         password: tempPw,
-        email_confirm: false,
-        app_metadata: { account_id: auth.accountId, role: 'sub_publisher' },
+        email_confirm: hasExplicitPw,
+        app_metadata: { account_id: auth.accountId, user_role: 'sub_publisher' },
+        user_metadata: { name: parsed.data.name },
       });
       if (authErr || !createdAuth.user) {
         return reply.code(400).send({ error: { code: 'USER_CREATE_FAILED', message: authErr?.message ?? 'Failed' } });
@@ -316,7 +579,7 @@ export async function partnerRoutes(app: FastifyInstance) {
         email,
         name: parsed.data.name,
         role: 'sub_publisher',
-        status: 'pending',
+        status: initialStatus,
       });
 
       const { count } = await supabaseAdmin
@@ -335,7 +598,7 @@ export async function partnerRoutes(app: FastifyInstance) {
           email,
           type: 'sub_publisher',
           parent_publisher_id: auth.publisherId!,
-          status: 'pending',
+          status: initialStatus,
         })
         .select('*')
         .single();
@@ -343,14 +606,16 @@ export async function partnerRoutes(app: FastifyInstance) {
 
       await supabaseAdmin.from('users').update({ publisher_id: subPub.id }).eq('id', createdAuth.user.id);
 
-      const inviteToken = crypto.randomBytes(24).toString('hex');
-      await enqueueMailOutbox({
-        accountId: auth.accountId!,
-        toEmail: email,
-        subject: 'Sub-publisher invite to Brand Analytics',
-        body: `Accept invite: ${env.corsOrigin}/accept-invite?token=${inviteToken}`,
-        meta: { type: 'publisher_invite', userId: createdAuth.user.id, publisherId: subPub.id, inviteToken, used: false },
-      });
+      if (!hasExplicitPw) {
+        const inviteToken = crypto.randomBytes(24).toString('hex');
+        await enqueueMailOutbox({
+          accountId: auth.accountId!,
+          toEmail: email,
+          subject: 'Sub-publisher invite to Brand Analytics',
+          body: `Accept invite: ${env.corsOrigin}/accept-invite?token=${inviteToken}`,
+          meta: { type: 'publisher_invite', userId: createdAuth.user.id, publisherId: subPub.id, inviteToken, used: false },
+        });
+      }
 
       return reply.code(201).send({ subPublisher: subPub });
     },

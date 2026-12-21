@@ -67,6 +67,7 @@ export function PublishersPage() {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [pubType, setPubType] = useState<'publisher' | 'sub_publisher'>('publisher');
   const [parentId, setParentId] = useState('');
   const [postbackUrl, setPostbackUrl] = useState('');
@@ -121,6 +122,7 @@ export function PublishersPage() {
           name,
           company,
           email,
+          password: password || undefined,
           type: pubType,
           parentPublisherId: pubType === 'sub_publisher' && parentId ? parentId : null,
           defaultPostbackUrl: postbackUrl,
@@ -133,7 +135,11 @@ export function PublishersPage() {
       setName('');
       setCompany('');
       setEmail('');
-      showToast({ message: 'Publisher invited (invite link logged to mail_outbox)', tone: 'success' });
+      setPassword('');
+      showToast({
+        message: password ? 'Publisher created and activated' : 'Publisher invited (invite link logged to mail_outbox)',
+        tone: 'success',
+      });
       await load();
     } catch (err) {
       showToast({ message: err instanceof Error ? err.message : 'Create failed', tone: 'error' });
@@ -435,7 +441,7 @@ export function PublishersPage() {
               Cancel
             </Button>
             <Button type="submit" form="add-pub-form">
-              Send invite email
+              {password.trim().length >= 8 ? 'Create publisher' : 'Send invite email'}
             </Button>
           </>
         }
@@ -462,6 +468,14 @@ export function PublishersPage() {
             placeholder="Work email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
+          />
+          <input
+            type="password"
+            minLength={8}
+            placeholder="Password (optional, min 8 chars — leave blank to send invite)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-body text-body-sm"
           />
 

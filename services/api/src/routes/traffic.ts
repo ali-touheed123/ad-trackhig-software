@@ -257,6 +257,8 @@ export async function trafficRoutes(app: FastifyInstance) {
         status?: string;
         fraudBucket?: string;
         publisherId?: string;
+        offerId?: string;
+        networkId?: string;
         q?: string;
       };
       const page = Math.max(1, Number(q.page ?? 1));
@@ -278,6 +280,8 @@ export async function trafficRoutes(app: FastifyInstance) {
 
       if (q.status && q.status !== 'all') query = query.eq('status', q.status);
       if (q.publisherId) query = query.eq('publisher_id', q.publisherId);
+      if (q.offerId) query = query.eq('offer_id', q.offerId);
+      if (q.networkId) query = query.eq('network_id', q.networkId);
       if (q.fraudBucket === 'high') query = query.gte('fraud_score', 0.7);
       else if (q.fraudBucket === 'medium') query = query.gte('fraud_score', 0.3).lt('fraud_score', 0.7);
       else if (q.fraudBucket === 'low') query = query.lt('fraud_score', 0.3);
