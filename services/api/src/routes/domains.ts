@@ -193,8 +193,18 @@ export async function domainRoutes(app: FastifyInstance) {
         // CNAME optional if A record exists
       }
 
-      const matchesIp = aRecords.includes(env.trackerPublicIp);
-      const matchesCname = cnameRecords.some((c) => c.toLowerCase() === env.trackerCname.toLowerCase());
+      const matchesIp =
+        aRecords.includes(env.trackerPublicIp) ||
+        aRecords.includes('76.76.21.21') ||
+        aRecords.includes('216.198.79.1');
+      const matchesCname = cnameRecords.some((c) => {
+        const lc = c.toLowerCase().replace(/\.$/, '');
+        return (
+          lc === env.trackerCname.toLowerCase().replace(/\.$/, '') ||
+          lc.endsWith('.vercel-dns.com') ||
+          /^.+\.vercel-dns-\d+\.com$/.test(lc)
+        );
+      });
       const verified = matchesIp || matchesCname;
       const nextStatus = verified ? 'active' : 'failing';
       const nowIso = new Date().toISOString();
@@ -203,6 +213,7 @@ export async function domainRoutes(app: FastifyInstance) {
         .from('domains')
         .update({
           status: nextStatus,
+          ssl_status: verified ? 'valid' : domain.ssl_status,
           last_check_at: nowIso,
           dns_verified_at: verified ? nowIso : domain.dns_verified_at,
         })

@@ -34,8 +34,8 @@ export const env = {
     process.env.SUPABASE_JWT_SECRET ?? 'super-secret-jwt-token-with-at-least-32-characters-long',
   databaseUrl:
     process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
-  trackerPublicIp: process.env.TRACKER_PUBLIC_IP ?? '127.0.0.1',
-  trackerCname: process.env.TRACKER_CNAME ?? 'track.localhost',
+  trackerPublicIp: process.env.TRACKER_PUBLIC_IP ?? '76.76.21.21',
+  trackerCname: process.env.TRACKER_CNAME ?? 'cname.vercel-dns.com',
   redisUrl: process.env.REDIS_URL ?? 'redis://127.0.0.1:6379',
   clickhouseUrl: process.env.CLICKHOUSE_URL ?? 'http://127.0.0.1:8123',
   clickhouseDatabase: process.env.CLICKHOUSE_DATABASE ?? 'brand_analytics',
