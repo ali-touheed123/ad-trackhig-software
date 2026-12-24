@@ -116,7 +116,15 @@ export function DomainsPage() {
       cell: ({ row }) => {
         const s = row.original.status;
         const kind = s === 'active' ? 'active' : s === 'pending_dns' ? 'pending' : s === 'failing' ? 'error' : 'paused';
-        return <StatusPill status={kind} label={s.replace('_', ' ')} />;
+        const label =
+          s === 'active'
+            ? 'Connected'
+            : s === 'pending_dns'
+              ? 'Waiting for DNS'
+              : s === 'failing'
+                ? 'DNS Mismatch'
+                : 'Disabled';
+        return <StatusPill status={kind} label={label} />;
       },
     },
     {
@@ -125,7 +133,8 @@ export function DomainsPage() {
       cell: ({ row }) => {
         const s = row.original.ssl_status;
         const kind = s === 'valid' ? 'active' : s === 'awaiting' ? 'pending' : 'error';
-        return <StatusPill status={kind} label={s.replace('_', ' ')} />;
+        const label = s === 'valid' ? 'SSL Active' : s === 'awaiting' ? 'Pending SSL' : 'SSL Failed';
+        return <StatusPill status={kind} label={label} />;
       },
     },
     {
@@ -173,7 +182,7 @@ export function DomainsPage() {
         <div>
           <h1 className="font-headline text-headline-lg text-surface-on-surface">Tracking Domains</h1>
           <p className="font-body text-body-sm text-surface-variant">
-            Custom tracking hosts. SSL certificates are provisioned by your Caddy/edge deployment.
+            Domains your offer links and postbacks run on. Point your domain at Namecheap/Cloudflare, then click Check DNS.
           </p>
         </div>
         <Button
@@ -215,7 +224,7 @@ export function DomainsPage() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         title="Add tracking domain"
-        subtitle="Point an A record to your tracker server IP, then verify DNS."
+        subtitle="Step 1: Point your domain at your DNS provider. Step 2: Add it below and click Check DNS."
         footer={
           <>
             <Button variant="secondary" onClick={() => setDrawerOpen(false)}>
@@ -228,22 +237,36 @@ export function DomainsPage() {
         }
       >
         <form id="domain-form" onSubmit={handleAdd} className="flex flex-col gap-gutter-lg">
-          <CopyField label="Tracker Server IP (A record target)" value={trackerIp} />
+          <div className="flex flex-col gap-gutter-sm p-gutter-md rounded-md bg-surface-low border border-outline-variant">
+            <div className="font-label text-label-md text-surface-on-surface">
+              Step 1 — Add this DNS record at Namecheap / Cloudflare
+            </div>
+            <CopyField
+              label="For root domain (e.g. novadrive.agency) — A Record (@)"
+              value={trackerIp && trackerIp !== '127.0.0.1' ? trackerIp : '76.76.21.21'}
+            />
+            <CopyField
+              label="Or for subdomain (e.g. trk.novadrive.agency) — CNAME Record"
+              value="cname.vercel-dns.com"
+            />
+          </div>
 
           <div className="flex flex-col gap-gutter-xs">
-            <label className="font-label text-label-md text-surface-on-surface">Domain name</label>
+            <label className="font-label text-label-md text-surface-on-surface">
+              Step 2 — Enter domain name (without https://)
+            </label>
             <input
               type="text"
               required
               value={domainName}
               onChange={(e) => setDomainName(e.target.value)}
-              placeholder="trk.yourdomain.com"
+              placeholder="novadrive.agency or trk.novadrive.agency"
               className="rounded-md bg-surface border border-outline-variant px-gutter-md py-1.5 font-mono text-mono-sm"
             />
           </div>
 
           <p className="font-body text-body-sm text-surface-variant p-gutter-md rounded-md bg-surface-low border border-outline-variant">
-            Note: SSL status is updated by your Caddy/edge deployment script once TLS is issued.
+            After adding the domain, click <strong>Check DNS</strong> on the table row. Links on this domain will start recording clicks as soon as status shows <strong>Connected</strong>.
           </p>
         </form>
       </Drawer>

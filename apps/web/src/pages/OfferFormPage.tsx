@@ -52,7 +52,7 @@ export function OfferFormPage() {
   const { showToast } = useToast();
 
   const [networks, setNetworks] = useState<Array<{ id: string; name: string }>>([]);
-  const [domains, setDomains] = useState<Array<{ id: string; name: string }>>([]);
+  const [domains, setDomains] = useState<Array<{ id: string; name: string; status?: string }>>([]);
   const [dirty, setDirty] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [testClickResult, setTestClickResult] = useState<Record<string, string> | null>(null);
@@ -94,7 +94,7 @@ export function OfferFormPage() {
   useEffect(() => {
     Promise.all([
       apiRequest<{ data: Array<{ id: string; name: string }> }>('/networks?pageSize=100'),
-      apiRequest<{ data: Array<{ id: string; name: string }> }>('/domains?pageSize=100'),
+      apiRequest<{ data: Array<{ id: string; name: string; status?: string }> }>('/domains?pageSize=100'),
     ]).then(([n, d]) => {
       setNetworks(n.data);
       setDomains(d.data);
@@ -302,14 +302,26 @@ export function OfferFormPage() {
                 onChange={(e) => updateForm('domainId', e.target.value || null)}
                 className="rounded-md bg-surface border border-outline-variant px-2 py-1.5 font-body text-body-sm"
               >
-                <option value="">Select domain…</option>
+                <option value="">Workspace domain (default — ready now)</option>
                 {domains.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
+                    {d.status && d.status !== 'active' ? ' (Waiting for DNS)' : ''}
                   </option>
                 ))}
               </select>
             </div>
+            {(() => {
+              const selectedDomain = domains.find((d) => d.id === form.domainId);
+              if (selectedDomain && selectedDomain.status && selectedDomain.status !== 'active') {
+                return (
+                  <p className="font-body text-body-xs text-status-warning-text bg-status-warning-bg px-3 py-2 rounded-md">
+                    ⚠️ <strong>{selectedDomain.name}</strong> is waiting for DNS verification. Tracking links on this domain won&apos;t record clicks until DNS is pointed, or leave &ldquo;Workspace domain&rdquo; selected to test immediately.
+                  </p>
+                );
+              }
+              return null;
+            })()}
           </div>
         </Card>
 

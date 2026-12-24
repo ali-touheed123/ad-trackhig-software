@@ -80,6 +80,20 @@ export function OverviewPage() {
   const [chartMetric, setChartMetric] = useState<'clicks' | 'conversions' | 'revenueMinor' | 'profitMinor'>('clicks');
   const [offerQuery, setOfferQuery] = useState('');
   const [pubQuery, setPubQuery] = useState('');
+  const [setupCounts, setSetupCounts] = useState<{
+    domains: number;
+    activeDomains: number;
+    networks: number;
+    offers: number;
+    publishers: number;
+  } | null>(null);
+  const [hideGuide, setHideGuide] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ba_hide_quickstart_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,8 +105,23 @@ export function OverviewPage() {
         tz: range.tz,
         granularity,
       });
-      const res = await apiRequest<OverviewResponse>(`/overview?${qs.toString()}`);
+      const [res, domRes, netRes, offRes, pubRes] = await Promise.all([
+        apiRequest<OverviewResponse>(`/overview?${qs.toString()}`),
+        apiRequest<{ data: Array<{ status: string }>; total: number }>('/domains?pageSize=20').catch(() => null),
+        apiRequest<{ total: number }>('/networks?pageSize=1').catch(() => null),
+        apiRequest<{ total: number }>('/offers?pageSize=1').catch(() => null),
+        apiRequest<{ total: number }>('/publishers?pageSize=1').catch(() => null),
+      ]);
       setData(res);
+      if (domRes || netRes || offRes || pubRes) {
+        setSetupCounts({
+          domains: domRes?.total ?? 0,
+          activeDomains: domRes?.data.filter((d) => d.status === 'active').length ?? 0,
+          networks: netRes?.total ?? 0,
+          offers: offRes?.total ?? 0,
+          publishers: pubRes?.total ?? 0,
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load overview');
     } finally {
@@ -151,6 +180,97 @@ export function OverviewPage() {
           Export CSV
         </Button>
       </div>
+
+      {!hideGuide && setupCounts && (
+        <Card
+          title="Quick Start Guide"
+          subtitle="Follow these 4 steps to start tracking live clicks and conversions"
+          action={
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setHideGuide(true);
+                try {
+                  localStorage.setItem('ba_hide_quickstart_v1', '1');
+                } catch {
+                  // ignore
+                }
+              }}
+            >
+              Hide
+            </Button>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+            {[
+              {
+                step: '1. Tracking Domain',
+                done: setupCounts.activeDomains > 0,
+                partial: setupCounts.domains > 0 && setupCounts.activeDomains === 0,
+                desc:
+                  setupCounts.activeDomains > 0
+                    ? 'Domain DNS verified and ready.'
+                    : setupCounts.domains > 0
+                      ? 'Domain added — point DNS to activate, or use your workspace domain.'
+                      : 'Connect a Namecheap/custom domain or use your workspace domain.',
+                to: '/app/domains',
+                cta: setupCounts.domains > 0 ? 'Verify DNS' : 'Add domain',
+              },
+              {
+                step: '2. Ad Network',
+                done: setupCounts.networks > 0,
+                partial: false,
+                desc: 'Add the advertiser or network where your offers come from.',
+                to: '/app/networks',
+                cta: setupCounts.networks > 0 ? 'View networks' : 'Add network',
+              },
+              {
+                step: '3. Create Offer',
+                done: setupCounts.offers > 0,
+                partial: false,
+                desc: 'Set destination URL, payout, and tracking domain.',
+                to: setupCounts.offers > 0 ? '/app/offers' : '/app/offers/new',
+                cta: setupCounts.offers > 0 ? 'View offers' : 'Create offer',
+              },
+              {
+                step: '4. Publisher & Link',
+                done: setupCounts.publishers > 0,
+                partial: false,
+                desc: 'Add a publisher and copy their live tracking link from Offers.',
+                to: '/app/publishers',
+                cta: setupCounts.publishers > 0 ? 'Manage publishers' : 'Add publisher',
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-md bg-surface-low border border-outline-variant"
+              >
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-label-md text-surface-on-surface">{item.step}</span>
+                    {item.done ? (
+                      <Badge tone="teal">Done</Badge>
+                    ) : item.partial ? (
+                      <Badge tone="amber">DNS Pending</Badge>
+                    ) : (
+                      <Badge tone="neutral">Next</Badge>
+                    )}
+                  </div>
+                  <p className="font-body text-body-xs text-surface-variant">{item.desc}</p>
+                </div>
+                <Link
+                  to={item.to}
+                  className="font-label text-label-sm text-brand-primary hover:underline inline-flex items-center gap-1"
+                >
+                  {item.cta}
+                  <Icon name="arrow_forward" className="text-body-sm" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {loading || !data ? (
         <KpiSkeleton count={6} className="grid-cols-2 md:grid-cols-3 xl:grid-cols-6" />

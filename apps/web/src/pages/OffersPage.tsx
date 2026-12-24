@@ -118,12 +118,15 @@ export function OffersPage() {
     setLinkPubId('');
     setSubs({ sub1: '', sub2: '', sub3: '', sub4: '', sub5: '' });
     try {
-      const [links, pubs] = await Promise.all([
-        apiRequest<{ trackingUrl: string; postbackUrl: string }>(`/offers/${row.id}/links`),
-        apiRequest<{ data: Array<{ id: string; name: string; display_code: string }> }>('/publishers?pageSize=50'),
-      ]);
-      setSelectedLinks(links);
+      const pubs = await apiRequest<{ data: Array<{ id: string; name: string; display_code: string }> }>(
+        '/publishers?pageSize=50',
+      );
       setLinkPublishers(pubs.data);
+      const firstPubId = pubs.data[0]?.id ?? '';
+      setLinkPubId(firstPubId);
+      const qs = firstPubId ? `?publisherId=${encodeURIComponent(firstPubId)}` : '';
+      const links = await apiRequest<{ trackingUrl: string; postbackUrl: string }>(`/offers/${row.id}/links${qs}`);
+      setSelectedLinks(links);
     } catch {
       // ignore
     }
@@ -393,7 +396,10 @@ export function OffersPage() {
             {selectedLinks && (
               <>
                 <div className="flex flex-col gap-gutter-sm p-gutter-md rounded-md bg-surface-low border border-outline-variant">
-                  <span className="font-label text-label-md text-surface-on-surface">Link Builder</span>
+                  <span className="font-label text-label-md text-surface-on-surface">Tracking Link</span>
+                  <p className="font-body text-body-xs text-surface-variant">
+                    Pick a publisher to get their ready-to-use link. Send traffic here to record clicks.
+                  </p>
                   <select
                     value={linkPubId}
                     onChange={(e) => {
@@ -423,7 +429,7 @@ export function OffersPage() {
                     ))}
                   </div>
                   <CopyField
-                    label="Tracking Link"
+                    label="Copy Tracking Link"
                     value={
                       selectedLinks.trackingUrl +
                       Object.entries(subs)
@@ -433,20 +439,46 @@ export function OffersPage() {
                     }
                   />
                 </div>
-                <CopyField label="Postback URL" value={selectedLinks.postbackUrl} />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={async () => {
-                    await apiRequest(`/offers/${selectedOffer.id}/test-click`, {
-                      method: 'POST',
-                      body: JSON.stringify({}),
-                    });
-                    showToast({ message: 'Test postback & click simulation verified', tone: 'success' });
-                  }}
-                >
-                  Send test postback
-                </Button>
+                <div className="flex flex-col gap-1">
+                  <CopyField label="Postback URL" value={selectedLinks.postbackUrl} />
+                  <p className="font-body text-body-xs text-surface-variant">
+                    Give this URL to the network so it reports conversions back to you.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-gutter-sm">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      if (!linkPubId) {
+                        showToast({ message: 'Select a publisher first to test a live click', tone: 'error' });
+                        return;
+                      }
+                      const url =
+                        selectedLinks.trackingUrl +
+                        Object.entries(subs)
+                          .filter(([, v]) => v.trim())
+                          .map(([k, v]) => `&${k}=${encodeURIComponent(v.trim())}`)
+                          .join('');
+                      window.open(url, '_blank', 'noopener,noreferrer');
+                    }}
+                  >
+                    Open live test click
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={async () => {
+                      await apiRequest(`/offers/${selectedOffer.id}/test-click`, {
+                        method: 'POST',
+                        body: JSON.stringify({}),
+                      });
+                      showToast({ message: 'Test postback & click simulation verified', tone: 'success' });
+                    }}
+                  >
+                    Simulate postback
+                  </Button>
+                </div>
               </>
             )}
             <div className="p-gutter-md rounded-md bg-surface-low border border-outline-variant text-body-sm">

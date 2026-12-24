@@ -64,3 +64,8 @@
 - **Live Status:** `/` returns `200`; `/login` and `/healthz` return `404`; `/api/v1/*`, `/go-go`, `/postback` return `500 FUNCTION_INVOCATION_FAILED`. Supabase Cloud DB (`hizukhmlazdfqfjkoupo`) has 37 RLS-enabled tables.
 - **Local Category A Fixes Applied (un-deployed):** `apps/web/vercel.json` SPA rewrite, `ioredis` `.on('error')` + `lazyConnect` guards, fail-closed `workerTick.ts` secret check, ESLint unused-var fixes.
 - **Telegram Alerts:** Calls Telegram Bot API when encrypted bot token & chat ID are configured in `integration_settings`.
+
+## UX Smoothness & Onboarding Upgrade (2026-12-24)
+- **Overview (`OverviewPage.tsx`):** Added dismissible 4-step Quick Start Guide (Tracking Domain → Ad Network → Create Offer → Publisher & Link) with live completion badges.
+- **Domains (`DomainsPage.tsx`):** Replaced generic `127.0.0.1`/Caddy wording with clear Step 1 (`A` record `76.76.21.21` / `CNAME` `cname.vercel-dns.com`) + Step 2 DNS instructions and human-friendly status pills (`Connected`, `Waiting for DNS`, `DNS Mismatch`).
+- **Offers (`OffersPage.tsx`, `OfferFormPage.tsx`):** Auto-selected first publisher in Link Builder drawer so live tracking URLs appear immediately without `{publisher_id}` placeholder, added `Open live test click` button + plain-English hints, and added unverified-domain warning + workspace domain default option on Offer Form.
